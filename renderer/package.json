@@ -5,15 +5,26 @@
   "scripts": {
     "render": "remotion render src/index.ts",
     "render:sample": "remotion render src/index.ts Main sample-output.mp4 --props=sample-plan.json",
+    "styletest:audio": "python styletest/make_audio.py",
+    "styletest": "remotion render src/index.ts StyleTest ../output/videos/styletest.mp4 --color-space=bt709",
+    "proof": "remotion render src/index.ts ProofShot ../output/videos/proof.mp4 --color-space=bt709 --gl=angle --concurrency=2 --timeout=120000",
+    "full:audio": "python styletest/make_full_audio.py",
+    "full": "remotion render src/index.ts FullVideo ../output/videos/full.mp4 --color-space=bt709 --gl=angle --concurrency=2 --timeout=120000",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@react-three/fiber": "9.8.2",
+    "@react-three/postprocessing": "3.2.2",
     "@remotion/bundler": "^4.0.0",
     "@remotion/cli": "^4.0.0",
+    "@remotion/motion-blur": "4.0.545",
     "@remotion/renderer": "^4.0.0",
+    "@remotion/three": "4.0.545",
+    "postprocessing": "6.39.6",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "remotion": "^4.0.0"
+    "remotion": "^4.0.0",
+    "three": "0.180.0"
   },
   "devDependencies": {
     "@types/react": "^19.3.0",

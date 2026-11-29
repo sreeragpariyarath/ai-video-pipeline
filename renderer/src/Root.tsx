@@ -8,6 +8,11 @@ import {
   type VideoProps,
   videoProfileForFormat,
 } from './sceneTypes';
+import { StyleTest, STYLE_TEST_SECONDS } from './styletest/StyleTest';
+import { ProofShot } from './proof/ProofShot';
+import { PROOF_FRAMES } from './proof/anim';
+import { FullVideo } from './full/FullVideo';
+import { TOTAL_FRAMES } from './full/time';
 
 const samplePlan: ScenePlan = {
   scene_plan_id: 'preview-plan',
@@ -46,6 +51,30 @@ const defaultProps: VideoProps = { plan: samplePlan };
 
 export const Root: React.FC = () => (
   <>
+    <Composition
+      id="FullVideo"
+      component={FullVideo}
+      fps={30}
+      width={1920}
+      height={1080}
+      durationInFrames={TOTAL_FRAMES}
+    />
+    <Composition
+      id="ProofShot"
+      component={ProofShot}
+      fps={30}
+      width={1920}
+      height={1080}
+      durationInFrames={PROOF_FRAMES}
+    />
+    <Composition
+      id="StyleTest"
+      component={StyleTest}
+      fps={30}
+      width={1920}
+      height={1080}
+      durationInFrames={Math.round(STYLE_TEST_SECONDS * 30)}
+    />
     <Composition<any, VideoProps>
       id="Main"
       component={ScenePlanVideo}

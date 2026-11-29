@@ -1,0 +1,120 @@
+{
+  "durationSeconds": 28.0,
+  "scenes": [
+    0.0,
+    6.0,
+    11.5,
+    15.5,
+    21.0
+  ],
+  "words": [
+    {
+      "text": "Ever",
+      "start": 0.92
+    },
+    {
+      "text": "wonder",
+      "start": 1.24
+    },
+    {
+      "text": "how",
+      "start": 1.635
+    },
+    {
+      "text": "this",
+      "start": 1.905
+    },
+    {
+      "text": "video",
+      "start": 2.145
+    },
+    {
+      "text": "was",
+      "start": 2.615
+    },
+    {
+      "text": "made?",
+      "start": 2.845
+    },
+    {
+      "text": "No",
+      "start": 6.92
+    },
+    {
+      "text": "camera.",
+      "start": 7.185
+    },
+    {
+      "text": "No",
+      "start": 8.85
+    },
+    {
+      "text": "editing",
+      "start": 9.12
+    },
+    {
+      "text": "app.",
+      "start": 9.555
+    },
+    {
+      "text": "Just",
+      "start": 12.42
+    },
+    {
+      "text": "code.",
+      "start": 12.78
+    },
+    {
+      "text": "Every",
+      "start": 16.42
+    },
+    {
+      "text": "word",
+      "start": 16.795
+    },
+    {
+      "text": "lands",
+      "start": 17.105
+    },
+    {
+      "text": "on",
+      "start": 17.495
+    },
+    {
+      "text": "the",
+      "start": 17.67
+    },
+    {
+      "text": "beat.",
+      "start": 17.77
+    },
+    {
+      "text": "And",
+      "start": 21.92
+    },
+    {
+      "text": "this",
+      "start": 22.11
+    },
+    {
+      "text": "is",
+      "start": 22.37
+    },
+    {
+      "text": "only",
+      "start": 22.585
+    },
+    {
+      "text": "the",
+      "start": 22.95
+    },
+    {
+      "text": "first",
+      "start": 23.07
+    },
+    {
+      "text": "test.",
+      "start": 23.51
+    }
+  ]
+}
