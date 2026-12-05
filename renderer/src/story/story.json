@@ -1,76 +1,98 @@
 {
-  "durationSeconds": 25.27,
+  "durationSeconds": 32.42,
   "audio": "story/story.wav",
   "scenes": [
     {
       "start": 0.0,
       "type": "title",
-      "onScreen": [
-        {
-          "text": "Why is Netflix cheaper than cable TV?",
-          "role": "title"
-        }
-      ]
+      "graphic": null,
+      "onScreen": []
     },
     {
-      "start": 3.108,
-      "type": "text_focus",
-      "onScreen": [
-        {
-          "text": "Here is the part that changes how it looks",
-          "role": "label"
-        }
-      ]
-    },
-    {
-      "start": 6.197,
-      "type": "process",
-      "onScreen": [
-        {
-          "text": "Official monthly labor-market statistics",
-          "role": "label"
-        }
-      ]
-    },
-    {
-      "start": 9.481,
-      "type": "process",
-      "onScreen": [
-        {
-          "text": "Wire coverage of streaming economics",
-          "role": "label"
-        }
-      ]
-    },
-    {
-      "start": 12.578,
+      "start": 2.8,
       "type": "statistic",
-      "onScreen": [
-        {
-          "text": "Regulatory filings index",
-          "role": "label"
-        }
-      ]
+      "graphic": {
+        "kind": "number_counter",
+        "title": "Netflix subscribers",
+        "source_excerpt": "Netflix has 280 million subscribers",
+        "data": [
+          {
+            "label": "subscribers",
+            "value_text": "280M"
+          }
+        ]
+      },
+      "onScreen": []
     },
     {
-      "start": 15.378,
-      "type": "conclusion",
-      "onScreen": [
-        {
-          "text": "Put those pieces together and the simple version stops holding up",
-          "role": "title"
-        }
-      ]
+      "start": 7.179,
+      "type": "comparison",
+      "graphic": {
+        "kind": "bar_chart",
+        "title": "Monthly price",
+        "source_excerpt": "cable 120",
+        "data": [
+          {
+            "label": "Cable",
+            "value_text": "120"
+          },
+          {
+            "label": "Netflix",
+            "value_text": "15"
+          },
+          {
+            "label": "Music",
+            "value_text": "11"
+          }
+        ]
+      },
+      "onScreen": []
     },
     {
-      "start": 19.5,
+      "start": 15.247,
+      "type": "statistic",
+      "graphic": {
+        "kind": "percentage_ring",
+        "title": "Households streaming",
+        "source_excerpt": "70 percent",
+        "data": [
+          {
+            "label": "of homes",
+            "value_text": "70%"
+          }
+        ]
+      },
+      "onScreen": []
+    },
+    {
+      "start": 19.193,
+      "type": "timeline",
+      "graphic": {
+        "kind": "line_graph",
+        "title": "Revenue in billions",
+        "source_excerpt": "5 billion",
+        "data": [
+          {
+            "label": "2015",
+            "value_text": "5"
+          },
+          {
+            "label": "2018",
+            "value_text": "15"
+          },
+          {
+            "label": "2023",
+            "value_text": "33"
+          }
+        ]
+      },
+      "onScreen": []
+    },
+    {
+      "start": 28.115,
       "type": "conclusion",
-      "onScreen": [
-        {
-          "text": "The takeaway: look for the system behind the headline",
-          "role": "title"
-        }
-      ]
+      "graphic": null,
+      "onScreen": []
     }
   ],
   "words": [
@@ -85,234 +107,284 @@
       "scene": 0
     },
     {
+      "text": "streaming",
+      "start": 0.845,
+      "scene": 0
+    },
+    {
+      "text": "so",
+      "start": 1.225,
+      "scene": 0
+    },
+    {
+      "text": "cheap?",
+      "start": 1.435,
+      "scene": 0
+    },
+    {
       "text": "Netflix",
-      "start": 0.88,
-      "scene": 0
+      "start": 3.335,
+      "scene": 1
     },
     {
-      "text": "cheaper",
-      "start": 1.335,
-      "scene": 0
+      "text": "has",
+      "start": 3.805,
+      "scene": 1
     },
     {
-      "text": "than",
-      "start": 1.615,
-      "scene": 0
+      "text": "280",
+      "start": 4.175,
+      "scene": 1
+    },
+    {
+      "text": "million",
+      "start": 4.58,
+      "scene": 1
+    },
+    {
+      "text": "subscribers",
+      "start": 5.005,
+      "scene": 1
+    },
+    {
+      "text": "worldwide.",
+      "start": 5.325,
+      "scene": 1
+    },
+    {
+      "text": "A",
+      "start": 7.714,
+      "scene": 2
     },
     {
       "text": "cable",
-      "start": 1.775,
-      "scene": 0
-    },
-    {
-      "text": "TV?",
-      "start": 2.065,
-      "scene": 0
-    },
-    {
-      "text": "Here",
-      "start": 3.643,
-      "scene": 1
-    },
-    {
-      "text": "is",
-      "start": 3.848,
-      "scene": 1
-    },
-    {
-      "text": "the",
-      "start": 3.973,
-      "scene": 1
-    },
-    {
-      "text": "part",
-      "start": 4.053,
-      "scene": 1
-    },
-    {
-      "text": "that",
-      "start": 4.313,
-      "scene": 1
-    },
-    {
-      "text": "changes",
-      "start": 4.468,
-      "scene": 1
-    },
-    {
-      "text": "how",
-      "start": 4.898,
-      "scene": 1
-    },
-    {
-      "text": "it",
-      "start": 5.073,
-      "scene": 1
-    },
-    {
-      "text": "looks.",
-      "start": 5.183,
-      "scene": 1
-    },
-    {
-      "text": "Official",
-      "start": 6.732,
+      "start": 7.794,
       "scene": 2
     },
     {
-      "text": "monthly",
-      "start": 7.152,
+      "text": "bundle",
+      "start": 8.094,
       "scene": 2
     },
     {
-      "text": "labor-market",
-      "start": 7.562,
+      "text": "costs",
+      "start": 8.409,
       "scene": 2
     },
     {
-      "text": "statistics.",
-      "start": 8.137,
+      "text": "120",
+      "start": 8.751,
       "scene": 2
     },
     {
-      "text": "Wire",
-      "start": 10.016,
+      "text": "dollars,",
+      "start": 8.942,
+      "scene": 2
+    },
+    {
+      "text": "streaming",
+      "start": 9.521,
+      "scene": 2
+    },
+    {
+      "text": "costs",
+      "start": 9.866,
+      "scene": 2
+    },
+    {
+      "text": "15",
+      "start": 10.676,
+      "scene": 2
+    },
+    {
+      "text": "dollars,",
+      "start": 11.096,
+      "scene": 2
+    },
+    {
+      "text": "and",
+      "start": 11.404,
+      "scene": 2
+    },
+    {
+      "text": "music",
+      "start": 12.594,
+      "scene": 2
+    },
+    {
+      "text": "streaming",
+      "start": 12.739,
+      "scene": 2
+    },
+    {
+      "text": "costs",
+      "start": 13.079,
+      "scene": 2
+    },
+    {
+      "text": "11",
+      "start": 13.479,
+      "scene": 2
+    },
+    {
+      "text": "dollars.",
+      "start": 13.791,
+      "scene": 2
+    },
+    {
+      "text": "About",
+      "start": 15.782,
       "scene": 3
     },
     {
-      "text": "coverage",
-      "start": 10.326,
+      "text": "70",
+      "start": 16.057,
+      "scene": 3
+    },
+    {
+      "text": "percent",
+      "start": 16.492,
       "scene": 3
     },
     {
       "text": "of",
-      "start": 10.736,
+      "start": 16.872,
       "scene": 3
     },
     {
-      "text": "streaming",
-      "start": 10.851,
+      "text": "households",
+      "start": 16.982,
       "scene": 3
     },
     {
-      "text": "economics.",
-      "start": 11.266,
+      "text": "now",
+      "start": 17.542,
       "scene": 3
     },
     {
-      "text": "Regulatory",
-      "start": 13.113,
+      "text": "stream",
+      "start": 17.692,
+      "scene": 3
+    },
+    {
+      "text": "every",
+      "start": 18.022,
+      "scene": 3
+    },
+    {
+      "text": "week.",
+      "start": 18.282,
+      "scene": 3
+    },
+    {
+      "text": "Revenue",
+      "start": 19.728,
       "scene": 4
     },
     {
-      "text": "filings",
-      "start": 13.733,
+      "text": "grew",
+      "start": 20.103,
       "scene": 4
     },
     {
-      "text": "index.",
-      "start": 14.163,
+      "text": "from",
+      "start": 20.523,
       "scene": 4
     },
     {
-      "text": "Put",
-      "start": 15.913,
+      "text": "5",
+      "start": 20.803,
+      "scene": 4
+    },
+    {
+      "text": "billion",
+      "start": 21.263,
+      "scene": 4
+    },
+    {
+      "text": "in",
+      "start": 21.433,
+      "scene": 4
+    },
+    {
+      "text": "2015,",
+      "start": 22.018,
+      "scene": 4
+    },
+    {
+      "text": "to",
+      "start": 22.853,
+      "scene": 4
+    },
+    {
+      "text": "15",
+      "start": 23.328,
+      "scene": 4
+    },
+    {
+      "text": "billion",
+      "start": 23.628,
+      "scene": 4
+    },
+    {
+      "text": "in",
+      "start": 23.933,
+      "scene": 4
+    },
+    {
+      "text": "2018,",
+      "start": 24.363,
+      "scene": 4
+    },
+    {
+      "text": "to",
+      "start": 25.293,
+      "scene": 4
+    },
+    {
+      "text": "33",
+      "start": 25.388,
+      "scene": 4
+    },
+    {
+      "text": "billion",
+      "start": 25.968,
+      "scene": 4
+    },
+    {
+      "text": "in",
+      "start": 26.288,
+      "scene": 4
+    },
+    {
+      "text": "2023.",
+      "start": 26.773,
+      "scene": 4
+    },
+    {
+      "text": "Scale",
+      "start": 28.65,
       "scene": 5
     },
     {
-      "text": "those",
-      "start": 16.158,
-      "scene": 5
-    },
-    {
-      "text": "pieces",
-      "start": 16.348,
-      "scene": 5
-    },
-    {
-      "text": "together",
-      "start": 16.738,
-      "scene": 5
-    },
-    {
-      "text": "and",
-      "start": 17.118,
+      "text": "is",
+      "start": 28.97,
       "scene": 5
     },
     {
       "text": "the",
-      "start": 17.253,
+      "start": 29.095,
       "scene": 5
     },
     {
-      "text": "simple",
-      "start": 17.323,
+      "text": "whole",
+      "start": 29.185,
       "scene": 5
     },
     {
-      "text": "version",
-      "start": 17.668,
+      "text": "secret.",
+      "start": 29.415,
       "scene": 5
-    },
-    {
-      "text": "stops",
-      "start": 18.013,
-      "scene": 5
-    },
-    {
-      "text": "holding",
-      "start": 18.368,
-      "scene": 5
-    },
-    {
-      "text": "up.",
-      "start": 18.718,
-      "scene": 5
-    },
-    {
-      "text": "The",
-      "start": 20.035,
-      "scene": 6
-    },
-    {
-      "text": "takeaway:",
-      "start": 20.125,
-      "scene": 6
-    },
-    {
-      "text": "look",
-      "start": 21.015,
-      "scene": 6
-    },
-    {
-      "text": "for",
-      "start": 21.215,
-      "scene": 6
-    },
-    {
-      "text": "the",
-      "start": 21.335,
-      "scene": 6
-    },
-    {
-      "text": "system",
-      "start": 21.41,
-      "scene": 6
-    },
-    {
-      "text": "behind",
-      "start": 21.79,
-      "scene": 6
-    },
-    {
-      "text": "the",
-      "start": 22.159,
-      "scene": 6
-    },
-    {
-      "text": "headline.",
-      "start": 22.232,
-      "scene": 6
     }
   ]
 }

@@ -42,8 +42,12 @@ def speak(folder: Path, number: int, sentence: str) -> tuple[list[float], list[f
     )
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(raw), "-ar", str(RATE), str(wav)], check=True)
     starts = [float(line.split("\t")[0]) for line in tsv.read_text("utf-8-sig").splitlines() if line.strip()]
-    if len(starts) != len(sentence.split()):
-        raise ValueError(f"word timing count mismatch for: {sentence}")
+    count = len(sentence.split())
+    if len(starts) != count:
+        # The voice may read a token as several words (numbers, symbols): spread the written words over the spoken ones.
+        if not starts:
+            raise ValueError(f"no word timings for: {sentence}")
+        starts = [starts[min(len(starts) - 1, int(i * len(starts) / count))] for i in range(count)]
     samples = read_wav(wav)
     last = next((i for i in range(len(samples) - 1, -1, -1) if abs(samples[i]) > 0.01), len(samples) - 1)
     return samples[: last + int(0.05 * RATE)], starts

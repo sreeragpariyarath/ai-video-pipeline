@@ -11,18 +11,51 @@ from __future__ import annotations
 
 import json
 import random
+import struct
+import subprocess
 import sys
 import tempfile
+import wave
 from pathlib import Path
 
 import sfx
 from make_audio import PUBLIC, RATE, ROOT, master
-from make_full_audio import SFX_DIR, load, speak
+import gemini_tts
+from make_audio import read_wav
+from make_full_audio import SFX_DIR, load, speak as windows_speak
 
+NL = chr(10) * 2
 LEAD = 0.45
 HOLD = 0.6
 MIN_SECONDS = 2.8
 END_HOLD = 2.5
+
+
+def speak_all(folder: Path, texts: list[str]) -> list[tuple[list[float], list[float]]]:
+    """One Gemini request for the whole script (the free tier allows only a few a day), cut into scenes.
+
+    Falls back to the Windows voice for every scene, so voices are never mixed.
+    """
+    try:
+        pieces = gemini_tts.split_scenes(gemini_tts.synthesize(NL.join(texts)), texts)
+    except RuntimeError as error:
+        print(f"  Gemini voice unavailable ({str(error)[:90]}); using the Windows voice")
+        return [windows_speak(folder, number, text) for number, text in enumerate(texts)]
+    result = []
+    for number, (piece, text) in enumerate(zip(pieces, texts)):
+        raw, wav = folder / f"{number}_g24.wav", folder / f"{number}_g.wav"
+        with wave.open(str(raw), "wb") as handle:
+            handle.setnchannels(1)
+            handle.setsampwidth(2)
+            handle.setframerate(gemini_tts.SOURCE_RATE)
+            handle.writeframes(struct.pack(f"<{len(piece)}h", *[int(max(-1, min(1, v)) * 32767) for v in piece]))
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(raw), "-ar", str(RATE), str(wav)], check=True)
+        audio = read_wav(wav)
+        first = next((i for i, v in enumerate(audio) if abs(v) > 0.01), 0)
+        last = next((i for i in range(len(audio) - 1, -1, -1) if abs(audio[i]) > 0.01), len(audio) - 1)
+        starts = [max(0.0, t - first / RATE) for t in gemini_tts.word_starts(text, piece)]
+        result.append((audio[first: last + int(0.05 * RATE)], starts))
+    return result
 
 
 def sound(name: str, fallback) -> list[float]:
@@ -35,7 +68,7 @@ def main(plan_path: Path) -> None:
     rng = random.Random(7)
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp)
-        spoken = [speak(folder, number, scene["narration_text"]) for number, scene in enumerate(scenes)]
+        spoken = speak_all(folder, [scene["narration_text"] for scene in scenes])
 
         starts: list[float] = []
         cursor = 0.0
@@ -82,6 +115,7 @@ def main(plan_path: Path) -> None:
             {
                 "start": start,
                 "type": scene["scene_type"],
+                "graphic": scene.get("graphic"),
                 "onScreen": [{"text": item["text"], "role": item["role"]} for item in scene.get("on_screen_text", [])],
             }
             for scene, start in zip(scenes, starts)

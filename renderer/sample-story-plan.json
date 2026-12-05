@@ -1,0 +1,114 @@
+{
+ "scenes": [
+  {
+   "scene_id": "demo-1",
+   "order": 1,
+   "scene_type": "title",
+   "duration_seconds": 5,
+   "narration_text": "Why is streaming so cheap?",
+   "on_screen_text": [],
+   "graphic": null
+  },
+  {
+   "scene_id": "demo-2",
+   "order": 2,
+   "scene_type": "statistic",
+   "duration_seconds": 5,
+   "narration_text": "Netflix has 280 million subscribers worldwide.",
+   "on_screen_text": [],
+   "graphic": {
+    "kind": "number_counter",
+    "title": "Netflix subscribers",
+    "source_excerpt": "Netflix has 280 million subscribers",
+    "data": [
+     {
+      "label": "subscribers",
+      "value_text": "280M"
+     }
+    ]
+   }
+  },
+  {
+   "scene_id": "demo-3",
+   "order": 3,
+   "scene_type": "comparison",
+   "duration_seconds": 5,
+   "narration_text": "A cable bundle costs 120 dollars, streaming costs 15 dollars, and music streaming costs 11 dollars.",
+   "on_screen_text": [],
+   "graphic": {
+    "kind": "bar_chart",
+    "title": "Monthly price",
+    "source_excerpt": "cable 120",
+    "data": [
+     {
+      "label": "Cable",
+      "value_text": "120"
+     },
+     {
+      "label": "Netflix",
+      "value_text": "15"
+     },
+     {
+      "label": "Music",
+      "value_text": "11"
+     }
+    ]
+   }
+  },
+  {
+   "scene_id": "demo-4",
+   "order": 4,
+   "scene_type": "statistic",
+   "duration_seconds": 5,
+   "narration_text": "About 70 percent of households now stream every week.",
+   "on_screen_text": [],
+   "graphic": {
+    "kind": "percentage_ring",
+    "title": "Households streaming",
+    "source_excerpt": "70 percent",
+    "data": [
+     {
+      "label": "of homes",
+      "value_text": "70%"
+     }
+    ]
+   }
+  },
+  {
+   "scene_id": "demo-5",
+   "order": 5,
+   "scene_type": "timeline",
+   "duration_seconds": 5,
+   "narration_text": "Revenue grew from 5 billion in 2015, to 15 billion in 2018, to 33 billion in 2023.",
+   "on_screen_text": [],
+   "graphic": {
+    "kind": "line_graph",
+    "title": "Revenue in billions",
+    "source_excerpt": "5 billion",
+    "data": [
+     {
+      "label": "2015",
+      "value_text": "5"
+     },
+     {
+      "label": "2018",
+      "value_text": "15"
+     },
+     {
+      "label": "2023",
+      "value_text": "33"
+     }
+    ]
+   }
+  },
+  {
+   "scene_id": "demo-6",
+   "order": 6,
+   "scene_type": "conclusion",
+   "duration_seconds": 5,
+   "narration_text": "Scale is the whole secret.",
+   "on_screen_text": [],
+   "graphic": null
+  }
+ ]
+}

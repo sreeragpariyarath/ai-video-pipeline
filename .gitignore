@@ -14,3 +14,4 @@ renderer/public/styletest/
 .DS_Store
 renderer/public/sfx/
 renderer/public/story/
+renderer/.voice_cache/

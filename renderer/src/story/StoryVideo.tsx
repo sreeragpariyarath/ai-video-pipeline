@@ -8,11 +8,12 @@ import { Grade } from '../proof/Grade';
 import { RobotModel, type Pose } from '../proof/RobotModel';
 import { Dust, Floor, RoomSet, Rug, Wall } from '../proof/Set';
 import { keys, PALETTE } from '../proof/anim';
+import { CHART_X, ChartScene, layoutOf, parseValue, type Graphic } from './Charts';
 
 export type Story = {
   durationSeconds: number;
   audio: string;
-  scenes: Array<{ start: number; type: string; onScreen: Array<{ text: string; role: string }> }>;
+  scenes: Array<{ start: number; type: string; graphic?: Graphic | null; onScreen: Array<{ text: string; role: string }> }>;
   words: Array<{ text: string; start: number; scene: number }>;
 };
 export type StoryProps = { story: Story };
@@ -40,27 +41,56 @@ const SHOTS: Shot[] = [
   { from: [-0.2, 1.1, 5.1], to: [0.15, 1.85, 6.9], look: [0.5, 1.7, 0], fov: 35, focus: [-0.75, 1.6, 0.9] },
 ];
 
+const CHART_SHOT: Shot = { from: [CHART_X - 0.9, 2.5, 9.6], to: [CHART_X - 0.4, 2.35, 8.6], look: [CHART_X - 0.4, 1.7, 0], fov: 36, focus: [CHART_X, 1.7, 0] };
+
+const shotFor = (story: Story, frame: number) => {
+  const { index, start, end } = sceneAt(story, frame);
+  const shot = story.scenes[index].graphic ? CHART_SHOT : SHOTS[index % SHOTS.length];
+  const t = ease((frame - start) / (end - start));
+  return { position: new Vector3(...shot.from).lerp(new Vector3(...shot.to), t), target: new Vector3(...shot.look), fov: shot.fov, focus: shot.focus };
+};
+
 const Rig: React.FC<{ story: Story; frame: number }> = ({ story, frame }) => {
   const camera = useThree((state) => state.camera) as PerspectiveCamera;
   useFrame(() => {
-    const { index, start, end } = sceneAt(story, frame);
-    const shot = SHOTS[index % SHOTS.length];
-    const t = ease((frame - start) / (end - start));
-    camera.position.copy(new Vector3(...shot.from).lerp(new Vector3(...shot.to), t));
-    camera.lookAt(new Vector3(...shot.look));
+    const shot = shotFor(story, frame);
+    camera.position.copy(shot.position);
+    camera.lookAt(shot.target);
     camera.fov = shot.fov;
     camera.updateProjectionMatrix();
   });
   return null;
 };
 
-const StageSet: React.FC<{ frame: number }> = ({ frame }) => (
+/** Screen position (in 1920x1080 pixels) of a point in the 3D world. */
+const toScreen = (story: Story, frame: number, point: Vec3) => {
+  const shot = shotFor(story, frame);
+  const camera = new PerspectiveCamera(shot.fov, 16 / 9, 0.1, 60);
+  camera.position.copy(shot.position);
+  camera.lookAt(shot.target);
+  camera.updateMatrixWorld();
+  camera.updateProjectionMatrix();
+  const v = new Vector3(...point).project(camera);
+  return { x: ((v.x + 1) / 2) * 1920, y: ((1 - v.y) / 2) * 1080 };
+};
+
+/** Frame at which each datum is first spoken, so its shape grows as the narrator says it. */
+const datumStarts = (story: Story, scene: number, graphic: Graphic) => {
+  const words = story.words.filter((word) => word.scene === scene);
+  return graphic.data.map((datum, i) => {
+    const digits = datum.value_text.replace(/[^0-9.]/g, '');
+    const hit = words.find((word) => digits && word.text.replace(/[^0-9.]/g, '').includes(digits));
+    return hit ? at(hit.start) - 6 : at(story.scenes[scene].start) + 16 + i * 8;
+  });
+};
+
+const StageSet: React.FC<{ frame: number; bare?: boolean }> = ({ frame, bare }) => (
   <>
     <Floor />
     <Wall />
     <Rug />
     <Dust frame={frame} />
-    {[-5.2, -3.1, 3.4, 5.5].map((x, i) => (
+    {(bare ? [] : [-5.2, -3.1, 3.4, 5.5]).map((x, i) => (
       <Block key={x} size={[0.9, 0.9, 0.9]} at={[x, 0.45, -3 - (i % 2)]} color={['#ffc933', '#ff5a6a', '#6ae6ff', '#a58bf0'][i]} bevel={0.14} />
     ))}
   </>
@@ -78,6 +108,9 @@ const robotPose = (story: Story, frame: number): Pose => {
   const key = keyWord(story, index);
   const hit = key ? at(key.start) - start : 40;
   const pose: Pose = { ...REST, mood: frame % 83 < 4 ? 'blink' : 'open', x: index % 2 ? -1.9 : -0.75 };
+  if (story.scenes[index].graphic) {
+    return { ...pose, x: -2.4, z: 0.9, turn: 0.55, rightLift: 1.5 + Math.sin(f * 0.1) * 0.08, headTilt: Math.sin(f / 25) * 0.08, bend: 0.1, mood: f > 40 ? 'happy' : pose.mood };
+  }
   const turn = keys(f, [[0, index % 2 ? 0.55 : -0.2], [20, 0.2], [hit - 8, 0.2], [hit + 8, 0.7], [hit + 40, 0.2]]);
   return {
     ...pose,
@@ -101,7 +134,8 @@ const keyWord = (story: Story, scene: number) => {
 
 const World: React.FC<{ story: Story; frame: number }> = ({ story, frame }) => {
   const { index, start } = sceneAt(story, frame);
-  const focus = useMemo(() => new Vector3(...SHOTS[index % SHOTS.length].focus), [index]);
+  const graphic = story.scenes[index].graphic;
+  const focus = useMemo(() => new Vector3(...shotFor(story, frame).focus), [index]);
   return (
     <>
       <color attach="background" args={[PALETTE.black]} />
@@ -112,7 +146,12 @@ const World: React.FC<{ story: Story; frame: number }> = ({ story, frame }) => {
       <spotLight position={[3.6, 3.6, -2.2]} angle={0.8} penumbra={0.7} intensity={70} color="#b58cff" />
       <pointLight position={[-4.8, 2.6, -2.4]} color="#ffb060" intensity={14} distance={8} />
       <pointLight position={[4.5, 2.8, 2.5]} color="#7fb8ff" intensity={12} distance={10} />
-      {index % 2 === 0 ? <RoomSet frame={frame - start} playAt={999999} playUntil={0} /> : <StageSet frame={frame} />}
+      {graphic ? (
+        <>
+          <StageSet frame={frame} bare />
+          <ChartScene graphic={graphic} frame={frame} start={start} starts={datumStarts(story, index, graphic)} />
+        </>
+      ) : index % 2 === 0 ? <RoomSet frame={frame - start} playAt={999999} playUntil={0} /> : <StageSet frame={frame} />}
       <RobotModel frame={frame} {...robotPose(story, frame)} />
       <Grade focus={focus} />
     </>
@@ -122,7 +161,9 @@ const World: React.FC<{ story: Story; frame: number }> = ({ story, frame }) => {
 /** Narration words wrapped into lines; the key word is set large in colour. */
 const Captions: React.FC<{ story: Story }> = ({ story }) => {
   const frame = useCurrentFrame();
-  const { index, end } = sceneAt(story, frame);
+  const { index, start, end } = sceneAt(story, frame);
+  const graphic = story.scenes[index].graphic;
+  if (graphic) return <ChartOverlay story={story} graphic={graphic} scene={index} start={start} end={end} />;
   const words = story.words.filter((word) => word.scene === index);
   const key = keyWord(story, index);
   const lines: typeof words[] = [[]];
@@ -146,6 +187,52 @@ const Captions: React.FC<{ story: Story }> = ({ story }) => {
         ))}
       </div>
     </>
+  );
+};
+
+const ChartOverlay: React.FC<{ story: Story; graphic: Graphic; scene: number; start: number; end: number }> = ({ story, graphic, scene, start, end }) => {
+  const frame = useCurrentFrame();
+  const starts = datumStarts(story, scene, graphic);
+  const layout = layoutOf(graphic);
+  const leave = end >= storyFrames(story) ? 0 : interpolate(frame, [end - 12, end - 5], [0, 1], clamp);
+  const text = (value: string, x: number, y: number, size: number, color: string, opacity = 1) => (
+    <div style={{ position: 'absolute', left: x, top: y, transform: 'translate(-50%, -50%)', fontFamily: BLACK, fontSize: size, color, opacity, whiteSpace: 'nowrap', textShadow: '0 4px 0 rgba(25,18,80,.6), 0 0 24px rgba(20,24,70,.6)' }}>{value}</div>
+  );
+  const bars = graphic.kind === 'bar_chart' || graphic.kind === 'line_graph';
+  const progress = Math.max(0, Math.min(1, (frame - starts[0]) / 40));
+  const single = graphic.data[0];
+  const number = parseValue(single.value_text);
+  const shown = (() => {
+    const t = single.value_text;
+    const prefix = /^[$€£]/.exec(t)?.[0] ?? '';
+    const suffix = /(%|[KMBT])\s*$/i.exec(t)?.[0] ?? '';
+    const base = parseFloat(t.replace(/[^0-9.\-]/g, '')) || 0;
+    const decimals = (t.split('.')[1] ?? '').replace(/\D/g, '').length;
+    return `${prefix}${(base * Math.min(1, progress * 1.2)).toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}${suffix}`;
+  })();
+  void number;
+  return (
+    <AbsoluteFill style={{ opacity: 1 - leave }}>
+      <div style={{ position: 'absolute', left: 960, top: 90, transform: 'translateX(-50%)', fontFamily: BLACK, fontSize: 66, color: '#fff', textAlign: 'center', opacity: interpolate(frame - start, [4, 14], [0, 1], clamp), textShadow: '0 5px 0 rgba(25,18,80,.6)' }}>
+        {graphic.title}
+      </div>
+      {bars
+        ? graphic.data.map((datum, i) => {
+            const base = toScreen(story, frame, [layout[i].x, -0.05, 0.9]);
+            const top = toScreen(story, frame, [layout[i].x, graphic.kind === 'line_graph' ? 0.3 + layout[i].top * 0.75 + 0.45 : layout[i].top + 0.45, 0.1]);
+            const shownAt = interpolate(frame, [starts[i] + 14, starts[i] + 24], [0, 1], clamp);
+            return (
+              <React.Fragment key={datum.label}>
+                {text(datum.label, base.x, base.y + 24, Math.min(40, 330 / Math.max(5, datum.label.length)), '#fff', shownAt)}
+                {text(datum.value_text, top.x, top.y, 46, PALETTE.amber, shownAt)}
+              </React.Fragment>
+            );
+          })
+        : null}
+      {graphic.kind === 'percentage_ring' ? (() => { const c = toScreen(story, frame, [CHART_X, 1.95, 0.3]); return <>{text(shown, c.x, c.y, 120, PALETTE.teal)}{text(single.label, c.x, c.y + 95, 38, '#fff')}</>; })() : null}
+      {graphic.kind === 'progress_bar' ? (() => { const c = toScreen(story, frame, [CHART_X, 2.5, 0.3]); return <>{text(shown, c.x, c.y, 110, PALETTE.teal)}{text(single.label, c.x, c.y + 85, 38, '#fff')}</>; })() : null}
+      {graphic.kind === 'number_counter' ? (() => { const c = toScreen(story, frame, [CHART_X, 3.2, 0.3]); return <>{text(shown, c.x, c.y, 170, PALETTE.amber)}{text(single.label, c.x, c.y + 120, 44, '#fff')}</>; })() : null}
+    </AbsoluteFill>
   );
 };
 
