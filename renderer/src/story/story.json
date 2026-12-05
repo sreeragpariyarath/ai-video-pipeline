@@ -1,0 +1,318 @@
+{
+  "durationSeconds": 25.27,
+  "audio": "story/story.wav",
+  "scenes": [
+    {
+      "start": 0.0,
+      "type": "title",
+      "onScreen": [
+        {
+          "text": "Why is Netflix cheaper than cable TV?",
+          "role": "title"
+        }
+      ]
+    },
+    {
+      "start": 3.108,
+      "type": "text_focus",
+      "onScreen": [
+        {
+          "text": "Here is the part that changes how it looks",
+          "role": "label"
+        }
+      ]
+    },
+    {
+      "start": 6.197,
+      "type": "process",
+      "onScreen": [
+        {
+          "text": "Official monthly labor-market statistics",
+          "role": "label"
+        }
+      ]
+    },
+    {
+      "start": 9.481,
+      "type": "process",
+      "onScreen": [
+        {
+          "text": "Wire coverage of streaming economics",
+          "role": "label"
+        }
+      ]
+    },
+    {
+      "start": 12.578,
+      "type": "statistic",
+      "onScreen": [
+        {
+          "text": "Regulatory filings index",
+          "role": "label"
+        }
+      ]
+    },
+    {
+      "start": 15.378,
+      "type": "conclusion",
+      "onScreen": [
+        {
+          "text": "Put those pieces together and the simple version stops holding up",
+          "role": "title"
+        }
+      ]
+    },
+    {
+      "start": 19.5,
+      "type": "conclusion",
+      "onScreen": [
+        {
+          "text": "The takeaway: look for the system behind the headline",
+          "role": "title"
+        }
+      ]
+    }
+  ],
+  "words": [
+    {
+      "text": "Why",
+      "start": 0.535,
+      "scene": 0
+    },
+    {
+      "text": "is",
+      "start": 0.75,
+      "scene": 0
+    },
+    {
+      "text": "Netflix",
+      "start": 0.88,
+      "scene": 0
+    },
+    {
+      "text": "cheaper",
+      "start": 1.335,
+      "scene": 0
+    },
+    {
+      "text": "than",
+      "start": 1.615,
+      "scene": 0
+    },
+    {
+      "text": "cable",
+      "start": 1.775,
+      "scene": 0
+    },
+    {
+      "text": "TV?",
+      "start": 2.065,
+      "scene": 0
+    },
+    {
+      "text": "Here",
+      "start": 3.643,
+      "scene": 1
+    },
+    {
+      "text": "is",
+      "start": 3.848,
+      "scene": 1
+    },
+    {
+      "text": "the",
+      "start": 3.973,
+      "scene": 1
+    },
+    {
+      "text": "part",
+      "start": 4.053,
+      "scene": 1
+    },
+    {
+      "text": "that",
+      "start": 4.313,
+      "scene": 1
+    },
+    {
+      "text": "changes",
+      "start": 4.468,
+      "scene": 1
+    },
+    {
+      "text": "how",
+      "start": 4.898,
+      "scene": 1
+    },
+    {
+      "text": "it",
+      "start": 5.073,
+      "scene": 1
+    },
+    {
+      "text": "looks.",
+      "start": 5.183,
+      "scene": 1
+    },
+    {
+      "text": "Official",
+      "start": 6.732,
+      "scene": 2
+    },
+    {
+      "text": "monthly",
+      "start": 7.152,
+      "scene": 2
+    },
+    {
+      "text": "labor-market",
+      "start": 7.562,
+      "scene": 2
+    },
+    {
+      "text": "statistics.",
+      "start": 8.137,
+      "scene": 2
+    },
+    {
+      "text": "Wire",
+      "start": 10.016,
+      "scene": 3
+    },
+    {
+      "text": "coverage",
+      "start": 10.326,
+      "scene": 3
+    },
+    {
+      "text": "of",
+      "start": 10.736,
+      "scene": 3
+    },
+    {
+      "text": "streaming",
+      "start": 10.851,
+      "scene": 3
+    },
+    {
+      "text": "economics.",
+      "start": 11.266,
+      "scene": 3
+    },
+    {
+      "text": "Regulatory",
+      "start": 13.113,
+      "scene": 4
+    },
+    {
+      "text": "filings",
+      "start": 13.733,
+      "scene": 4
+    },
+    {
+      "text": "index.",
+      "start": 14.163,
+      "scene": 4
+    },
+    {
+      "text": "Put",
+      "start": 15.913,
+      "scene": 5
+    },
+    {
+      "text": "those",
+      "start": 16.158,
+      "scene": 5
+    },
+    {
+      "text": "pieces",
+      "start": 16.348,
+      "scene": 5
+    },
+    {
+      "text": "together",
+      "start": 16.738,
+      "scene": 5
+    },
+    {
+      "text": "and",
+      "start": 17.118,
+      "scene": 5
+    },
+    {
+      "text": "the",
+      "start": 17.253,
+      "scene": 5
+    },
+    {
+      "text": "simple",
+      "start": 17.323,
+      "scene": 5
+    },
+    {
+      "text": "version",
+      "start": 17.668,
+      "scene": 5
+    },
+    {
+      "text": "stops",
+      "start": 18.013,
+      "scene": 5
+    },
+    {
+      "text": "holding",
+      "start": 18.368,
+      "scene": 5
+    },
+    {
+      "text": "up.",
+      "start": 18.718,
+      "scene": 5
+    },
+    {
+      "text": "The",
+      "start": 20.035,
+      "scene": 6
+    },
+    {
+      "text": "takeaway:",
+      "start": 20.125,
+      "scene": 6
+    },
+    {
+      "text": "look",
+      "start": 21.015,
+      "scene": 6
+    },
+    {
+      "text": "for",
+      "start": 21.215,
+      "scene": 6
+    },
+    {
+      "text": "the",
+      "start": 21.335,
+      "scene": 6
+    },
+    {
+      "text": "system",
+      "start": 21.41,
+      "scene": 6
+    },
+    {
+      "text": "behind",
+      "start": 21.79,
+      "scene": 6
+    },
+    {
+      "text": "the",
+      "start": 22.159,
+      "scene": 6
+    },
+    {
+      "text": "headline.",
+      "start": 22.232,
+      "scene": 6
+    }
+  ]
+}

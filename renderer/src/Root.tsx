@@ -13,6 +13,8 @@ import { ProofShot } from './proof/ProofShot';
 import { PROOF_FRAMES } from './proof/anim';
 import { FullVideo } from './full/FullVideo';
 import { TOTAL_FRAMES } from './full/time';
+import { StoryVideo, storyFrames, type StoryProps } from './story/StoryVideo';
+import story from './story/story.json';
 
 const samplePlan: ScenePlan = {
   scene_plan_id: 'preview-plan',
@@ -58,6 +60,16 @@ export const Root: React.FC = () => (
       width={1920}
       height={1080}
       durationInFrames={TOTAL_FRAMES}
+    />
+    <Composition<any, StoryProps>
+      id="StoryVideo"
+      component={StoryVideo}
+      defaultProps={{ story: story as StoryProps['story'] }}
+      fps={30}
+      width={1920}
+      height={1080}
+      durationInFrames={storyFrames(story as StoryProps['story'])}
+      calculateMetadata={({ props }) => ({ durationInFrames: storyFrames(props.story) })}
     />
     <Composition
       id="ProofShot"

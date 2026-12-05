@@ -10,6 +10,8 @@
     "proof": "remotion render src/index.ts ProofShot ../output/videos/proof.mp4 --color-space=bt709 --gl=angle --concurrency=2 --timeout=120000",
     "full:audio": "python styletest/make_full_audio.py",
     "full": "remotion render src/index.ts FullVideo ../output/videos/full.mp4 --color-space=bt709 --gl=angle --concurrency=2 --timeout=120000",
+    "story:audio": "python styletest/make_story.py",
+    "story": "remotion render src/index.ts StoryVideo ../output/videos/story.mp4 --color-space=bt709 --gl=angle --concurrency=2 --timeout=120000",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

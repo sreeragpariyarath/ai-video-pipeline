@@ -17,7 +17,7 @@ from .claim_synthesis import ClaimSynthesizer, MockClaimSynthesizer
 from .claim_verifier import ClaimVerifier, MockClaimVerifier
 from .evidence_extractor import EvidenceExtraction, MockEvidenceExtraction
 from .gemini import DEFAULT_MODEL, GeminiClient, GeminiError
-from .page_fetcher import PageFetcher
+from .page_fetcher import HttpPageFetcher
 from .quality_schemas import QualityReport, ResourceUsage
 from .research_orchestrator import ResearchOrchestrator, ResearchResult
 from .research_planner import MockResearchPlanner, ResearchPlanner
@@ -118,7 +118,7 @@ def build_production_pipeline(
     researcher = ResearchOrchestrator(
         ResearchPlanner(client),
         SourceDiscovery(TavilySearchProvider()),
-        EvidenceExtraction(PageFetcher(), client),
+        EvidenceExtraction(HttpPageFetcher(), client),
         ClaimSynthesizer(client),
         ClaimVerifier(client),
     )
