@@ -145,16 +145,27 @@ def write_wav(path: Path, samples: list[float]) -> None:
         handle.writeframes(data.tobytes())
 
 
-def master(samples: list[float], folder: Path, name: str, boost: float = 1.9) -> None:
+def master(samples: list[float], folder: Path, name: str, boost: float = 1.9, steady: bool = False) -> None:
+    """Compress, raise the level, then cap peaks to reach about -14 LUFS.
+
+    steady=True uses one fixed gain for the whole track. The default loudnorm rides the gain and pulls up
+    quiet moments, which lifts background music in the gaps between sentences.
+    """
     raw = folder / f"raw_{name}"
     write_wav(raw, samples)
+    shape = "pan=stereo|c0=c0|c1=c0,acompressor=threshold=-18dB:ratio=3:attack=5:release=150"
+    if steady:
+        measured = subprocess.run(
+            ["ffmpeg", "-hide_banner", "-i", str(raw), "-af", f"{shape},loudnorm=print_format=json", "-f", "null", "-"],
+            capture_output=True, text=True, check=True,
+        ).stderr
+        loudness = float(json.loads(measured[measured.rindex("{"):measured.rindex("}") + 1])["input_i"])
+        level = f"volume={-14 - loudness + boost:.2f}dB"
+    else:
+        level = f"loudnorm=I=-14:TP=-2:LRA=7,volume={boost}dB"
     subprocess.run(
         ["ffmpeg", "-v", "error", "-y", "-i", str(raw), "-af",
-         "pan=stereo|c0=c0|c1=c0,"
-         # Compress, raise the level, then cap peaks to reach about -14 LUFS.
-         "acompressor=threshold=-18dB:ratio=3:attack=5:release=150,"
-         f"loudnorm=I=-14:TP=-2:LRA=7,volume={boost}dB,"
-         "alimiter=limit=0.79:attack=3:release=60:level=false",
+         f"{shape},{level},alimiter=limit=0.79:attack=3:release=60:level=false",
          "-ar", str(RATE),
          str(PUBLIC / name)],
         check=True,

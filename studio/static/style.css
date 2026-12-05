@@ -27,3 +27,8 @@ textarea { resize:vertical; min-height:64px; }
 .log { font:12px/1.5 Consolas, monospace; background:#0b0d1e; border-radius:10px; padding:10px; max-height:160px; overflow:auto; white-space:pre-wrap; margin-top:10px; }
 video { max-height:640px; border-radius:14px; background:#000; }
 #toast { position:fixed; bottom:22px; left:50%; transform:translateX(-50%); background:var(--panel); border:1px solid var(--accent); padding:10px 18px; border-radius:10px; }
+.slot { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top:10px; }
+.slot > b { width:130px; font-size:14px; }
+.sound { min-width:240px; padding:10px 14px; border:2px dashed var(--line); border-radius:10px; color:var(--muted); font-size:13px; cursor:pointer; }
+.sound.over { border-color:var(--accent); } .sound.has { border-style:solid; border-color:var(--ok); color:var(--text); }
+.slot audio { height:34px; } .slot input[type=range] { width:120px; }

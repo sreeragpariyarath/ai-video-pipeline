@@ -2,7 +2,8 @@
 
 Usage: python styletest/make_short.py <project_dir>
 
-A project folder holds project.json (title, scenes) and images/scene-<n>.jpg|png|webp.
+A project folder holds project.json (title, scenes), images/scene-<n>.jpg|png|webp and,
+optionally, audio/ with music, a transition sound and per-scene sounds (see reel_audio.py).
 Writes <project_dir>/short.json (the props for the ShortVideo composition) and copies the
 pictures and voice into renderer/public/short/<project name>/ for Remotion.
 """
@@ -10,7 +11,6 @@ pictures and voice into renderer/public/short/<project name>/ for Remotion.
 from __future__ import annotations
 
 import json
-import random
 import shutil
 import sys
 import tempfile
@@ -18,7 +18,8 @@ from pathlib import Path
 
 import sfx
 from make_audio import PUBLIC, RATE, ROOT, master
-from make_story import HOLD, LEAD, MIN_SECONDS, END_HOLD, sound, speak_all
+import reel_audio
+from make_story import HOLD, LEAD, MIN_SECONDS, END_HOLD, speak_all
 
 IMAGE_TYPES = (".jpg", ".jpeg", ".png", ".webp")
 
@@ -37,7 +38,6 @@ def build(project: Path, log=print) -> Path:
     name = project.name
     public = ROOT / "public" / "short" / name
     public.mkdir(parents=True, exist_ok=True)
-    rng = random.Random(5)
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp)
         log("Recording the voice...")
@@ -57,16 +57,9 @@ def build(project: Path, log=print) -> Path:
             words += [{"text": w, "start": round(start + LEAD + t, 3), "scene": index}
                       for w, t in zip(scene["narration"].split(), word_starts)]
         log("Mixing sounds...")
-        mix = [0.0] * len(voice)
-        sfx.mix_into(mix, 0, voice, 0.78 / (max(abs(v) for v in voice) or 1.0))
-        whooshes = [sound(n, lambda: sfx.sweep_noise(rng, 0.5, 250, 5000, 0.35))
-                    for n in ("whoosh_light.mp3", "whoosh_medium.mp3", "whoosh_airy.mp3")]
-        hit = sound("hit.mp3", lambda: sfx.impact(rng, 0.8))
-        for index, start in enumerate(starts):
-            if index:
-                sfx.mix_into(mix, max(0.0, start - 0.3), whooshes[index % 3], 0.55)
-        sfx.mix_into(mix, starts[-1] + LEAD, hit, 0.4)
-        master(mix, folder, f"{name}.wav", boost=0.2)
+        peak = max(abs(v) for v in voice) or 1.0
+        mix = reel_audio.mix(project, data, [v * 0.78 / peak for v in voice], starts, duration, log)
+        master(mix, folder, f"{name}.wav", boost=0.2, steady=True)
         (PUBLIC / f"{name}.wav").replace(public / "voice.wav")
 
     ends = [*starts[1:], duration]

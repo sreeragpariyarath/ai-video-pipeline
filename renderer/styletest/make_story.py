@@ -22,7 +22,7 @@ import sfx
 from make_audio import PUBLIC, RATE, ROOT, master
 import gemini_tts
 from make_audio import read_wav
-from make_full_audio import SFX_DIR, load, speak as windows_speak
+from make_full_audio import speak as windows_speak
 
 NL = chr(10) * 2
 LEAD = 0.45
@@ -60,7 +60,10 @@ def speak_all(folder: Path, texts: list[str]) -> tuple[list[tuple[list[float], l
 
 
 def sound(name: str, fallback) -> list[float]:
-    return load(name) if (SFX_DIR / name).exists() else fallback()
+    """A code-made sound. The files in public/sfx were downloaded for full.mp4 only, and each download
+    covers one video, so they are not reused here."""
+    del name
+    return fallback()
 
 
 def main(plan_path: Path) -> None:

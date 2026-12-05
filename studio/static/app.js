@@ -60,6 +60,41 @@ function queueSave() {
   saveTimer = setTimeout(() => api(`/projects/${current.slug}`, { method: 'PUT', body: JSON.stringify(current) }).catch((e) => toast(e.message)), 500);
 }
 
+async function saveNow() {
+  clearTimeout(saveTimer);
+  await api(`/projects/${current.slug}`, { method: 'PUT', body: JSON.stringify(current) });
+}
+
+/** A drop zone for one sound file, with a player, a volume slider and a remove button. */
+function soundSlot(slot, label, hint, fileName, holder, volumeKey) {
+  const base = `/projects/${current.slug}/audio/${slot}`;
+  const input = h('input', { type: 'file', accept: 'audio/*', hidden: true });
+  const reload = async () => { current = await api(`/projects/${current.slug}`); render(); };
+  const upload = async (file) => {
+    if (!file) return;
+    try {
+      await saveNow();
+      toast(`Uploading ${file.name}…`);
+      await api(`${base}?name=${encodeURIComponent(file.name)}`, { method: 'POST', body: file });
+      await reload(); toast(`${label} saved`);
+    } catch (e) { toast(e.message); }
+  };
+  const zone = h('div', { class: `sound${fileName ? ' has' : ''}`, title: 'Click or drop a sound file', onclick: () => input.click() },
+    fileName ? `♪ ${fileName}` : `Drop ${label.toLowerCase()} here`);
+  zone.ondragover = (e) => { e.preventDefault(); zone.classList.add('over'); };
+  zone.ondragleave = () => zone.classList.remove('over');
+  zone.ondrop = (e) => { e.preventDefault(); zone.classList.remove('over'); upload(e.dataTransfer.files[0]); };
+  input.onchange = () => upload(input.files[0]);
+  const value = h('span', { class: 'muted' }, String(holder[volumeKey]));
+  const volume = h('input', { type: 'range', min: 0, max: 100, value: holder[volumeKey], oninput: (e) => { holder[volumeKey] = Number(e.target.value); value.textContent = e.target.value; queueSave(); } });
+  const extras = fileName ? [
+    h('audio', { controls: true, preload: 'none', src: `/api${base}?t=${Date.now()}` }),
+    h('label', {}, 'Volume', volume, value),
+    h('button', { onclick: async () => { try { await saveNow(); await api(base, { method: 'DELETE' }); await reload(); } catch (e) { toast(e.message); } } }, 'Remove'),
+  ] : [h('span', { class: 'muted' }, hint)];
+  return h('div', { class: 'slot' }, h('b', {}, label), zone, input, ...extras);
+}
+
 function sceneCard(scene, index) {
   const order = index + 1;
   const drop = h('div', { class: `drop${scene.hasImage ? ' has' : ''}`, title: 'Click or drop a picture' }, scene.hasImage ? '' : 'Drop picture here');
@@ -95,7 +130,8 @@ function sceneCard(scene, index) {
       h('label', { class: 'muted' }, 'Picture idea'), look,
       h('label', { class: 'muted' }, 'Prompt to paste into your image tool'), promptBox,
       h('div', { class: 'row' }, h('button', { onclick: () => navigator.clipboard.writeText(promptBox.value).then(() => toast('Prompt copied')) }, 'Copy prompt'), h('label', {}, 'Camera', camera), highlight),
-      h('div', { class: 'row' }, ...effects)));
+      h('div', { class: 'row' }, ...effects),
+      soundSlot(`scene-${order}`, 'Scene sound', 'Optional: a background or effect for this scene (wind, crowd, rain).', scene.sound, scene, 'soundVolume')));
 }
 
 function render() {
@@ -104,8 +140,7 @@ function render() {
   const log = h('div', { class: 'log', id: 'log', hidden: true });
   const go = h('button', { class: 'primary', id: 'go', onclick: async () => {
     try {
-      clearTimeout(saveTimer); // save any edit made in the last half second before rendering
-      await api(`/projects/${current.slug}`, { method: 'PUT', body: JSON.stringify(current) });
+      await saveNow(); // save any edit made in the last half second before rendering
       await api(`/projects/${current.slug}/render`, { method: 'POST' });
       watchJob();
     } catch (e) { toast(e.message); }
@@ -114,6 +149,11 @@ function render() {
     h('h1', {}, current.title),
     h('p', { class: 'muted' }, `${ready} of ${current.scenes.length} pictures ready. Scenes without a picture show a placeholder.`),
     h('h2', {}, 'Picture style (added to every prompt so the pictures match)'), style,
+    h('h2', {}, 'Sound'),
+    h('p', { class: 'muted' }, 'Download sounds for this video (for example from your Epidemic Sound account) and drop them here. Music is turned down while the voice speaks. With nothing here, the video has only the voice.'),
+    h('div', { class: 'card' },
+      soundSlot('music', 'Music', 'Plays under the whole video.', current.sounds.music, current, 'musicVolume'),
+      soundSlot('transition', 'Transition sound', 'Plays at every scene change. A short whoosh works best.', current.sounds.transition, current, 'transitionVolume')),
     h('h2', {}, 'Scenes'), ...current.scenes.map(sceneCard),
     h('h2', {}, 'Video'), h('div', { class: 'row' }, go), log,
     current.hasVideo ? h('div', { class: 'row' }, h('video', { controls: true, src: `/api/projects/${current.slug}/video?t=${Date.now()}` })) : '');

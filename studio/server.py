@@ -28,6 +28,8 @@ VIDEOS = ROOT / "output" / "videos"
 HOST, PORT = "127.0.0.1", 8766
 ALLOWED_HOSTS = {f"127.0.0.1:{PORT}", f"localhost:{PORT}"}
 IMAGE_TYPES = {".jpg", ".jpeg", ".png", ".webp"}
+AUDIO_TYPES = {".mp3", ".wav", ".m4a", ".aac", ".ogg", ".flac"}
+AUDIO_SLOT = re.compile(r"music|transition|scene-\d{1,3}")
 DEFAULT_STYLE = ("Cinematic, richly detailed digital painting, warm natural light, 9:16 vertical portrait, "
                  "space above the subject and the bottom 30% kept calm for captions, no text, no watermark")
 mimetypes.add_type("text/javascript", ".js")
@@ -54,6 +56,14 @@ def project_dir(slug: str) -> Path:
     return path
 
 
+def audio_of(path: Path, slot: str) -> Path | None:
+    for suffix in AUDIO_TYPES:
+        candidate = path / "audio" / f"{slot}{suffix}"
+        if candidate.exists():
+            return candidate
+    return None
+
+
 def image_of(path: Path, order: int) -> Path | None:
     for suffix in IMAGE_TYPES:
         candidate = path / "images" / f"scene-{order}{suffix}"
@@ -67,15 +77,22 @@ def load(slug: str) -> dict:
     data = json.loads((path / "project.json").read_text("utf-8"))
     for number, scene in enumerate(data["scenes"], 1):
         scene["hasImage"] = image_of(path, number) is not None
+        found = audio_of(path, f"scene-{number}")
+        scene["sound"] = found.name if found else None
+        scene.setdefault("soundVolume", 40)
         scene["prompt"] = f"{data['style']}. {scene.get('look') or scene['narration']}"
+    data.setdefault("musicVolume", 30)
+    data.setdefault("transitionVolume", 30)
+    data["sounds"] = {slot: (found.name if (found := audio_of(path, slot)) else None) for slot in ("music", "transition")}
     data["slug"] = slug
     data["hasVideo"] = (VIDEOS / f"{slug}.mp4").is_file()
     return data
 
 
 def save(slug: str, data: dict) -> None:
-    clean = {"title": data["title"], "style": data["style"], "scenes": [
-        {k: v for k, v in scene.items() if k not in ("hasImage", "prompt")} for scene in data["scenes"]]}
+    clean = {"title": data["title"], "style": data["style"],
+             "musicVolume": int(data.get("musicVolume", 30)), "transitionVolume": int(data.get("transitionVolume", 30)),
+             "scenes": [{k: v for k, v in scene.items() if k not in ("hasImage", "prompt", "sound")} for scene in data["scenes"]]}
     (project_dir(slug) / "project.json").write_text(json.dumps(clean, indent=2, ensure_ascii=False) + "\n", "utf-8")
 
 
@@ -226,6 +243,29 @@ class Handler(BaseHTTPRequestHandler):
                     return self.json({"ok": True})
                 if route[2:] == ["video"]:
                     return self.file(VIDEOS / f"{slug}.mp4")
+                if route[2] == "audio" and len(route) == 4:
+                    path, slot = project_dir(slug), route[3]
+                    if not AUDIO_SLOT.fullmatch(slot):
+                        raise StudioError("Unknown sound slot")
+                    if method == "GET":
+                        found = audio_of(path, slot)
+                        return self.file(found) if found else self.json({"error": "No sound"}, 404)
+                    if method == "DELETE":
+                        for old in AUDIO_TYPES:
+                            (path / "audio" / f"{slot}{old}").unlink(missing_ok=True)
+                        return self.json({"ok": True})
+                    if method == "POST":
+                        suffix = Path(query.get("name", ["x.mp3"])[0]).suffix.lower()
+                        if suffix not in AUDIO_TYPES:
+                            raise StudioError("Use an .mp3, .wav, .m4a, .aac, .ogg or .flac file")
+                        raw = self.body()
+                        if len(raw) > 100 * 1024 * 1024:
+                            raise StudioError("Sound file is over 100 MB")
+                        for old in AUDIO_TYPES:  # replace, only after the new file passed the checks
+                            (path / "audio" / f"{slot}{old}").unlink(missing_ok=True)
+                        (path / "audio").mkdir(exist_ok=True)
+                        (path / "audio" / f"{slot}{suffix}").write_bytes(raw)
+                        return self.json({"ok": True})
                 if route[2] == "image" and len(route) == 4:
                     path, order = project_dir(slug), int(route[3])
                     if method == "GET":
@@ -248,7 +288,7 @@ class Handler(BaseHTTPRequestHandler):
         except (ValueError, KeyError, json.JSONDecodeError):
             return self.json({"error": "Bad request"}, HTTPStatus.BAD_REQUEST)
 
-    do_GET = do_POST = do_PUT = handle_any
+    do_GET = do_POST = do_PUT = do_DELETE = handle_any
 
 
 def main() -> None:
