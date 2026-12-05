@@ -217,9 +217,13 @@ class Handler(BaseHTTPRequestHandler):
             route, method = parts[1:], self.command
             if route == ["projects"] and method == "GET":
                 items = []
-                for folder in sorted(PROJECTS.glob("*/project.json")):
-                    data = json.loads(folder.read_text("utf-8"))
-                    items.append({"slug": folder.parent.name, "title": data["title"], "scenes": len(data["scenes"])})
+                for folder in PROJECTS.glob("*/project.json"):
+                    data, path = json.loads(folder.read_text("utf-8")), folder.parent
+                    ready = [n for n in range(1, len(data["scenes"]) + 1) if image_of(path, n)]
+                    items.append({"slug": path.name, "title": data["title"], "scenes": len(data["scenes"]),
+                                  "ready": len(ready), "cover": ready[0] if ready else None,
+                                  "hasVideo": (VIDEOS / f"{path.name}.mp4").is_file(), "updated": folder.stat().st_mtime})
+                items.sort(key=lambda item: item["updated"], reverse=True)  # most recently edited first
                 return self.json(items)
             if route == ["projects"] and method == "POST":
                 data = json.loads(self.body())

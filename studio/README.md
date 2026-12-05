@@ -13,8 +13,9 @@ Who does what:
 
 Steps:
 
-1. Ask Claude for a script on a topic. Paste it into **+ New video** (or ask Claude to create the project for you).
-2. For each scene, copy the prompt into your image tool, then drop the picture onto the scene. The "Picture style" box is added to every prompt so the pictures match.
-3. Click **Render video**. The voice uses `GEMINI_API_KEY` from `.env`; if the quota is used up it falls back to the Windows voice.
+1. Ask Claude for a script on a topic. Paste it into **New video** (or ask Claude to create the project for you).
+2. **Pictures** tab: click **Copy prompt** on a scene, paste it into your image tool, then drop the picture onto the scene. **Add several** takes many pictures at once: files named `3.png` or `scene-3.jpg` go to that scene, others fill the empty scenes in name order. The "Picture style" box is added to every prompt so the pictures match.
+3. **Sound** tab (optional): drop in background music, a transition whoosh, and a sound for any scene. Each has a volume slider.
+4. **Render** tab: check the list, then click **Render video** and watch the progress bar. The voice uses `GEMINI_API_KEY` from `.env`; if the quota is used up it falls back to the Windows voice. The finished video plays there with a **Download MP4** button.
 
 Projects live in `projects/<name>/` (not in git). Finished videos are in `output/videos/<name>.mp4`.
