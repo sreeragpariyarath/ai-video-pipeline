@@ -31,16 +31,17 @@ MIN_SECONDS = 2.8
 END_HOLD = 2.5
 
 
-def speak_all(folder: Path, texts: list[str]) -> list[tuple[list[float], list[float]]]:
+def speak_all(folder: Path, texts: list[str]) -> tuple[list[tuple[list[float], list[float]]], bool]:
     """One Gemini request for the whole script (the free tier allows only a few a day), cut into scenes.
 
     Falls back to the Windows voice for every scene, so voices are never mixed.
+    Returns the scenes and whether the Gemini voice was used.
     """
     try:
         pieces = gemini_tts.split_scenes(gemini_tts.synthesize(NL.join(texts)), texts)
     except RuntimeError as error:
         print(f"  Gemini voice unavailable ({str(error)[:90]}); using the Windows voice")
-        return [windows_speak(folder, number, text) for number, text in enumerate(texts)]
+        return [windows_speak(folder, number, text) for number, text in enumerate(texts)], False
     result = []
     for number, (piece, text) in enumerate(zip(pieces, texts)):
         raw, wav = folder / f"{number}_g24.wav", folder / f"{number}_g.wav"
@@ -55,7 +56,7 @@ def speak_all(folder: Path, texts: list[str]) -> list[tuple[list[float], list[fl
         last = next((i for i in range(len(audio) - 1, -1, -1) if abs(audio[i]) > 0.01), len(audio) - 1)
         starts = [max(0.0, t - first / RATE) for t in gemini_tts.word_starts(text, piece)]
         result.append((audio[first: last + int(0.05 * RATE)], starts))
-    return result
+    return result, True
 
 
 def sound(name: str, fallback) -> list[float]:
@@ -68,7 +69,7 @@ def main(plan_path: Path) -> None:
     rng = random.Random(7)
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp)
-        spoken = speak_all(folder, [scene["narration_text"] for scene in scenes])
+        spoken, _ = speak_all(folder, [scene["narration_text"] for scene in scenes])
 
         starts: list[float] = []
         cursor = 0.0

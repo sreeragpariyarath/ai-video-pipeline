@@ -3,20 +3,17 @@
 Run:  python studio/server.py        (or double-click Studio.bat)
 Then open http://127.0.0.1:8766 . Only this PC can reach it. Python standard library only.
 
-Flow: write or generate a script -> copy each picture prompt into ChatGPT/Gemini -> drop the pictures in
--> Render. The renderer moves the pictures, adds captions, voice and sounds.
+Flow: Claude writes the script in chat and adds it here (or paste your own) -> copy each picture prompt into ChatGPT/Gemini -> drop the pictures in
+-> Render. Gemini only reads the script aloud. The renderer moves the pictures, adds captions, voice and sounds.
 """
 from __future__ import annotations
 
 import json
 import mimetypes
-import os
 import re
 import subprocess
 import sys
 import threading
-import urllib.error
-import urllib.request
 import webbrowser
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -101,37 +98,6 @@ def create(title: str, lines: list[str]) -> str:
     return slug
 
 
-def env_key() -> str:
-    for line in (ROOT / ".env").read_text("utf-8-sig").splitlines() if (ROOT / ".env").is_file() else []:
-        key, _, value = line.partition("=")
-        if key.strip() == "GEMINI_API_KEY" and value.strip():
-            return value.strip().strip("\"'")
-    return os.environ.get("GEMINI_API_KEY", "")
-
-
-def ai_script(topic: str) -> list[str]:
-    key = env_key()
-    if not key:
-        raise StudioError("Add GEMINI_API_KEY to the .env file first")
-    prompt = (f"Write a 40 to 55 second narration for a vertical short video about: {topic}. "
-              "A hook first, one idea per line, a payoff, a calm last line. 8 to 11 lines, each 6 to 16 words, "
-              "plain spoken English, no emojis. Return only a JSON array of strings.")
-    body = json.dumps({"contents": [{"parts": [{"text": prompt}]}],
-                       "generationConfig": {"responseMimeType": "application/json"}}).encode()
-    request = urllib.request.Request(
-        "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
-        data=body, headers={"Content-Type": "application/json", "x-goog-api-key": key})
-    try:
-        with urllib.request.urlopen(request, timeout=90) as response:
-            text = json.load(response)["candidates"][0]["content"]["parts"][0]["text"]
-        lines = json.loads(text)
-        return [str(line) for line in lines]
-    except urllib.error.HTTPError as error:
-        raise StudioError(f"Gemini said HTTP {error.code}. If it is 429, the free quota is used up for today.") from None
-    except (KeyError, ValueError, IndexError):
-        raise StudioError("Gemini did not return a usable script. Try again.") from None
-
-
 def run_render(slug: str) -> None:
     def say(line: str) -> None:
         with LOCK:
@@ -139,7 +105,13 @@ def run_render(slug: str) -> None:
     try:
         path = project_dir(slug)
         say("Building voice, sounds and timings...")
-        subprocess.run([sys.executable, str(RENDERER / "styletest" / "make_short.py"), str(path)], check=True, cwd=RENDERER)
+        built = subprocess.run([sys.executable, str(RENDERER / "styletest" / "make_short.py"), str(path)],
+                               cwd=RENDERER, capture_output=True, text=True, errors="replace")
+        for line in built.stdout.splitlines():
+            if line.strip():
+                say(line.strip()[:160])
+        if built.returncode != 0:
+            raise RuntimeError("building the voice and timings failed: " + (built.stderr.strip().splitlines() or ["unknown error"])[-1][:200])
         say("Rendering the video (a few minutes)...")
         VIDEOS.mkdir(parents=True, exist_ok=True)
         command = (f'npx remotion render src/index.ts ShortVideo "{VIDEOS / (slug + ".mp4")}" '
@@ -235,8 +207,6 @@ class Handler(BaseHTTPRequestHandler):
             if route == ["projects"] and method == "POST":
                 data = json.loads(self.body())
                 return self.json({"slug": create(data.get("title", ""), data.get("script", "").splitlines())})
-            if route == ["script"] and method == "POST":
-                return self.json({"lines": ai_script(json.loads(self.body()).get("topic", ""))})
             if route == ["job"]:
                 with LOCK:
                     return self.json(dict(JOB))

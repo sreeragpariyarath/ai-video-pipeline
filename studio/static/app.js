@@ -36,22 +36,15 @@ async function refreshList() {
 function home() {
   current = null; clearInterval(poll);
   const title = h('input', { type: 'text', placeholder: 'Video title, e.g. How Netflix makes money' });
-  const script = h('textarea', { rows: 10, placeholder: 'One line of narration per scene. Or fill the topic above and click "Write it with AI".' });
-  const topic = h('input', { type: 'text', placeholder: 'Topic for the AI script, e.g. The Freedom Ship' });
-  const ai = h('button', { onclick: async () => {
-    ai.disabled = true; ai.textContent = 'Writing…';
-    try { const { lines } = await api('/script', { method: 'POST', body: JSON.stringify({ topic: topic.value }) }); script.value = lines.join('\n'); if (!title.value) title.value = topic.value; }
-    catch (e) { toast(e.message); }
-    ai.disabled = false; ai.textContent = 'Write it with AI';
-  } }, 'Write it with AI');
+  const script = h('textarea', { rows: 10, placeholder: 'One line of narration per scene. Ask Claude in chat to write it, then paste it here.' });
   const make = h('button', { class: 'primary', onclick: async () => {
     try { const { slug } = await api('/projects', { method: 'POST', body: JSON.stringify({ title: title.value, script: script.value }) }); await refreshList(); open(slug); }
     catch (e) { toast(e.message); }
   } }, 'Create video');
   app.replaceChildren(
     h('h1', {}, 'New video'),
-    h('p', { class: 'muted' }, 'Write the script (one line per scene), then make a picture for each line and drop it in.'),
-    h('div', { class: 'card' }, h('div', { class: 'row' }, topic, ai), h('div', { class: 'row' }, title), h('div', { class: 'row' }, script), h('div', { class: 'row' }, make)),
+    h('p', { class: 'muted' }, 'Paste the script (one line per scene), then make a picture for each line and drop it in.'),
+    h('div', { class: 'card' }, h('div', { class: 'row' }, title), h('div', { class: 'row' }, script), h('div', { class: 'row' }, make)),
   );
 }
 
@@ -110,7 +103,12 @@ function render() {
   const ready = current.scenes.filter((s) => s.hasImage).length;
   const log = h('div', { class: 'log', id: 'log', hidden: true });
   const go = h('button', { class: 'primary', id: 'go', onclick: async () => {
-    try { await api(`/projects/${current.slug}/render`, { method: 'POST' }); watchJob(); } catch (e) { toast(e.message); }
+    try {
+      clearTimeout(saveTimer); // save any edit made in the last half second before rendering
+      await api(`/projects/${current.slug}`, { method: 'PUT', body: JSON.stringify(current) });
+      await api(`/projects/${current.slug}/render`, { method: 'POST' });
+      watchJob();
+    } catch (e) { toast(e.message); }
   } }, 'Render video');
   app.replaceChildren(
     h('h1', {}, current.title),

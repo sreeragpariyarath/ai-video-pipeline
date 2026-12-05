@@ -102,7 +102,8 @@ const Captions: React.FC<{ words: Word[]; sceneStart: number; highlight: string[
           const shown = interpolate(since, [0, 110], [0, 1], clamp);
           const pop = gold ? interpolate(since, [0, 140, 420], [0.85, 1.28, 1.16], { ...clamp, easing: Easing.out(Easing.quad) }) : interpolate(since, [0, 140], [0.9, 1], clamp);
           return (
-            <span key={word.start} style={{ display: 'inline-block', whiteSpace: 'nowrap', opacity: shown, transform: `translateY(${(1 - shown) * 12}px) scale(${pop})`, margin: gold ? '0 14px' : 0, color: gold ? GOLD : undefined, textShadow: gold ? '0 0 26px rgba(255,170,30,.75), 0 4px 8px #000' : '0 4px 8px #000' }}>
+            <span key={word.start} style={{ display: 'inline-block', whiteSpace: 'nowrap', opacity: shown, transform: `translateY(${(1 - shown) * 12}px) scale(${pop})`, // the enlarged gold word grows about 8% past each side; leave that much room
+              margin: gold ? `0 ${Math.max(14, Math.round(text.length * 6))}px` : 0, color: gold ? GOLD : undefined, textShadow: gold ? '0 0 26px rgba(255,170,30,.75), 0 4px 8px #000' : '0 4px 8px #000' }}>
               {text}
             </span>
           );

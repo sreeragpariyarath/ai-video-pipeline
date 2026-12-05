@@ -41,7 +41,8 @@ def build(project: Path, log=print) -> Path:
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp)
         log("Recording the voice...")
-        spoken = speak_all(folder, [scene["narration"] for scene in scenes])
+        spoken, used_gemini = speak_all(folder, [scene["narration"] for scene in scenes])
+        log("Voice: Gemini" if used_gemini else "Voice: Windows placeholder (Gemini key missing or quota used up)")
         starts: list[float] = []
         cursor = 0.0
         for number, (samples, _) in enumerate(spoken):
@@ -70,8 +71,7 @@ def build(project: Path, log=print) -> Path:
 
     ends = [*starts[1:], duration]
     out_scenes = []
-    for scene, start, end in zip(scenes, starts, ends):
-        order = scenes.index(scene) + 1
+    for order, (scene, start, end) in enumerate(zip(scenes, starts, ends), 1):
         image = find_image(project, order)
         rel = None
         if image:
