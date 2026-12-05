@@ -2,9 +2,9 @@ import React from 'react';
 import { Block } from './Blocks';
 import { PALETTE } from './anim';
 
-const BODY = '#f2e2c9';
+const BODY = '#f8f4ef';
 const DARK = '#2a1a1a';
-const JOINT = '#6d4a42';
+const JOINT = '#4a3c40';
 
 /** Shoulder angles: z raises the arm sideways, x swings it forward. */
 const Arm: React.FC<{ side: -1 | 1; lift: number; swing: number; bend: number }> = ({ side, lift, swing, bend }) => (

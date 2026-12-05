@@ -9,13 +9,13 @@ export const CUT_CLOSE = 79;
 export const CUT_DIVE = 96;
 
 export const PALETTE = {
-  black: '#0b0504',
-  wood: '#3a1c10',
-  red: '#e8132b',
-  hot: '#ff2f45',
-  cream: '#fff1df',
-  teal: '#54f5d0',
-  amber: '#ffb25a',
+  black: '#161c46',
+  wood: '#a8683a',
+  red: '#ff4d5e',
+  hot: '#ff5a6a',
+  cream: '#fffaf0',
+  teal: '#6ae6ff',
+  amber: '#ffc933',
 };
 
 type Ease = (t: number) => number;

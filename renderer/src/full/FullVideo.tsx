@@ -5,7 +5,6 @@ import { Scene3D } from './Scene3D';
 import { FPS, SCENE_STARTS, sceneAt, TOTAL_FRAMES, wordFrame, WORDS } from './time';
 
 const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
-const CONDENSED = 'Impact, "Arial Narrow", sans-serif';
 const BLACK = '"Segoe UI Black", "Arial Black", sans-serif';
 
 type Line = Array<{ word: number; size: number; style?: 'plain' | 'red' | 'cream' | 'teal'; text?: string }>;
@@ -65,22 +64,23 @@ const Word: React.FC<Line[number]> = ({ word, size, style = 'plain', text }) => 
   const shown = style === 'teal' && word === 13 && age < 22
     ? [...value].map((char, i) => (i < (age / 22) * value.length ? char : glyphs[Math.floor(random(`${i}-${Math.floor(age / 3)}`) * glyphs.length)])).join('')
     : value;
-  const color = { plain: PALETTE.cream, cream: PALETTE.cream, red: PALETTE.hot, teal: PALETTE.teal }[style];
+  const color = { plain: '#ffffff', cream: PALETTE.amber, red: PALETTE.hot, teal: PALETTE.teal }[style];
   return (
     <span
       style={{
         display: 'inline-block',
-        fontFamily: hero ? CONDENSED : BLACK,
+        fontFamily: BLACK,
         textTransform: hero ? 'uppercase' : 'none',
-        fontSize: size,
+        letterSpacing: hero ? -2 : 0,
+        fontSize: hero ? Math.round(size * 0.8) : size,
         lineHeight: 1.08,
         color,
         opacity: age < 0 ? 0 : interpolate(age, [0, 7], [0, 1], clamp),
         filter: `blur(${interpolate(age, [0, 9], [14, 0], clamp)}px)`,
         transform: `translateY(${(1 - rise) * 44}px) scale(${1 + (1 - rise) * (hero ? 0.3 : 0.1)})`,
         textShadow: hero
-          ? `0 0 34px ${style === 'red' ? 'rgba(255,30,55,.6)' : style === 'teal' ? 'rgba(84,245,208,.55)' : 'rgba(255,220,180,.35)'}, 0 8px 0 rgba(40,0,4,.9)`
-          : '0 5px 0 rgba(0,0,0,.5), 0 0 30px rgba(0,0,0,.9)',
+          ? `0 0 30px ${style === 'red' ? 'rgba(255,90,106,.45)' : style === 'teal' ? 'rgba(106,230,255,.45)' : 'rgba(255,201,51,.45)'}, 0 7px 0 rgba(25,18,80,.55)`
+          : '0 4px 0 rgba(25,18,80,.5), 0 0 26px rgba(20,24,70,.55)',
       }}
     >
       {shown}
@@ -97,7 +97,7 @@ const Captions: React.FC = () => {
     <>
       <AbsoluteFill
         style={{
-          background: `radial-gradient(ellipse 40% 48% at ${((block.x + 380) / 1920) * 100}% ${((block.y + 260) / 1080) * 100}%, rgba(8,2,1,.78), rgba(8,2,1,.42) 55%, transparent 100%)`,
+          background: `radial-gradient(ellipse 40% 48% at ${((block.x + 380) / 1920) * 100}% ${((block.y + 260) / 1080) * 100}%, rgba(20,24,70,.42), rgba(20,24,70,.2) 55%, transparent 100%)`,
         }}
       />
       <div style={{ position: 'absolute', left: block.x, top: block.y, opacity: 1 - leave, transform: `translateX(${-leave * 70}px)` }}>
@@ -129,7 +129,7 @@ const Wipe: React.FC<{ cut: number }> = ({ cut }) => {
             key={index}
             style={{
               position: 'absolute', left: (index % 16) * 120, top: Math.floor(index / 16) * 120, width: 121, height: 121,
-              background: tone < 0.6 ? PALETTE.black : tone < 0.8 ? '#5a0610' : tone < 0.96 ? PALETTE.red : PALETTE.cream,
+              background: tone < 0.5 ? '#232a6e' : tone < 0.75 ? '#3b3f9a' : tone < 0.92 ? PALETTE.hot : PALETTE.amber,
             }}
           />
         );
@@ -147,7 +147,7 @@ export const FullVideo: React.FC = () => {
       <Scene3D />
       <Captions />
       {SCENE_STARTS.slice(1).map((cut) => <Wipe key={cut} cut={cut} />)}
-      <AbsoluteFill style={{ background: '#000', opacity: fade }} />
+      <AbsoluteFill style={{ background: PALETTE.black, opacity: fade }} />
     </AbsoluteFill>
   );
 };

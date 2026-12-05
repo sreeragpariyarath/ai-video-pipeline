@@ -13,21 +13,21 @@ export const Floor: React.FC = () => (
           key={`${column}-${row}`}
           size={[0.78, 0.2, 2.35]}
           at={[-6.4 + column * 0.8, -0.1, -5 + row * 2.4 + (column % 2) * 1.1]}
-          color={pick(['#2c130a', '#351810', '#241008', '#3d1d11'], `floor-${column}-${row}`)}
-          roughness={0.45}
+          color={pick(['#6c4a43', '#62423b', '#765249', '#5a3d36'], `floor-${column}-${row}`)}
+          roughness={0.5}
         />
       )))}
   </>
 );
 
-const Wall: React.FC = () => (
+export const Wall: React.FC = () => (
   <>
     {Array.from({ length: 24 }, (_, index) => (
       <Block
         key={index}
         size={[0.62, 8, 0.3]}
         at={[-7.6 + index * 0.66, 3.8, -4.6 - (index % 2) * 0.09]}
-        color={pick(['#27100c', '#2e130e', '#210d0a'], `wall-${index}`)}
+        color={pick(['#2c3670', '#303b76', '#29326a'], `wall-${index}`)}
       />
     ))}
   </>
@@ -46,7 +46,7 @@ export const Rug: React.FC = () => (
           key={index}
           size={[0.19, 0.045, 0.19]}
           at={[-0.5 + x * 0.19, 0.02, 0.5 + z * 0.19]}
-          color={ring ? '#4d0710' : pick(['#a30e1f', '#8f0b1b', '#b21224'], `rug-${index}`)}
+          color={ring ? '#2f2a78' : pick(['#5b4fc4', '#6a5ad0', '#4f45b5'], `rug-${index}`)}
           bevel={0.015}
           roughness={0.9}
         />
@@ -67,7 +67,7 @@ const Shelf: React.FC<{ x: number; y: number }> = ({ x, y }) => {
         key={index}
         size={[width, height, 0.38]}
         at={[x + offset + width / 2, y + 0.07 + height / 2, -4.12]}
-        color={pick(['#8e0f1d', '#c9a27a', '#4a2417', '#1d5b50', '#d9cbb5', '#6b1018'], seed)}
+        color={pick(['#ff5a6a', '#ffc933', '#5ab8e6', '#6fd49a', '#f6efe2', '#a58bf0', '#e8884a'], seed)}
         bevel={0.02}
       />,
     );
@@ -75,7 +75,8 @@ const Shelf: React.FC<{ x: number; y: number }> = ({ x, y }) => {
   }
   return (
     <>
-      <Block size={[2.4, 0.12, 0.55]} at={[x + 1.15, y, -4.15]} color="#6a381d" />
+      <Block size={[2.4, 0.12, 0.55]} at={[x + 1.15, y, -4.15]} color="#d9965a" />
+      <Block size={[2.3, 0.03, 0.05]} at={[x + 1.15, y - 0.075, -3.9]} color="#ffb457" glow={1.6} />
       {books}
     </>
   );
@@ -85,15 +86,15 @@ type SetProps = { frame: number; playAt?: number; playUntil?: number };
 
 const Desk: React.FC<SetProps> = ({ frame, playAt = CUT_VIDEO, playUntil = CUT_MADE }) => (
   <group position={[2.1, 0, -2.3]} rotation={[0, -0.28, 0]}>
-    <Block size={[3.5, 0.18, 1.5]} at={[0, 1.05, 0]} color="#6e3a1c" roughness={0.35} />
+    <Block size={[3.5, 0.18, 1.5]} at={[0, 1.05, 0]} color="#c98a4b" roughness={0.35} />
     {[[-1.6, -0.6], [1.6, -0.6], [-1.6, 0.6], [1.6, 0.6]].map(([x, z]) => (
-      <Block key={`${x}${z}`} size={[0.16, 1, 0.16]} at={[x, 0.5, z]} color="#34190d" />
+      <Block key={`${x}${z}`} size={[0.16, 1, 0.16]} at={[x, 0.5, z]} color="#8a5630" />
     ))}
     {/* Monitor */}
     <Block size={[0.5, 0.08, 0.4]} at={[0, 1.18, -0.25]} color="#15100f" />
     <Block size={[0.16, 0.35, 0.12]} at={[0, 1.34, -0.33]} color="#15100f" />
-    <Block size={[2.1, 1.25, 0.14]} at={[0, 2.08, -0.35]} color="#15100f" roughness={0.3} />
-    <Block size={[1.94, 1.09, 0.02]} at={[0, 2.08, -0.27]} color="#08221f" glow={1} />
+    <Block size={[2.1, 1.25, 0.14]} at={[0, 2.08, -0.35]} color="#26233a" roughness={0.3} />
+    <Block size={[1.94, 1.09, 0.02]} at={[0, 2.08, -0.27]} color="#0f3a55" glow={1.2} />
     {Array.from({ length: 9 }, (_, row) => {
       const typed = Math.max(0, Math.min(1, (frame - 8 - row * 7) / 9));
       const width = (0.35 + random(`code-${row}`) * 1.05) * typed;
@@ -139,7 +140,7 @@ const Desk: React.FC<SetProps> = ({ frame, playAt = CUT_VIDEO, playUntil = CUT_M
 
 const Plant: React.FC = () => (
   <group position={[4.7, 0, -1.4]}>
-    <Block size={[0.7, 0.65, 0.7]} at={[0, 0.33, 0]} color="#7a2a18" />
+    <Block size={[0.7, 0.65, 0.7]} at={[0, 0.33, 0]} color="#e8884a" />
     {Array.from({ length: 22 }, (_, index) => {
       const height = 0.75 + (index / 22) * 1.35;
       const spread = 0.55 * (1 - index / 30);
@@ -148,7 +149,7 @@ const Plant: React.FC = () => (
           key={index}
           size={[0.28, 0.2, 0.28]}
           at={[(random(`leaf-x${index}`) - 0.5) * 2 * spread, height, (random(`leaf-z${index}`) - 0.5) * 2 * spread]}
-          color={pick(['#1f6b4a', '#2a8a5c', '#175239'], `leaf-${index}`)}
+          color={pick(['#35b373', '#46c986', '#2a9962'], `leaf-${index}`)}
         />
       );
     })}
@@ -157,19 +158,25 @@ const Plant: React.FC = () => (
 
 const WallArt: React.FC = () => (
   <>
-    {/* Red neon strips give the back wall depth and bloom. */}
-    {[0, 1, 2].map((row) => (
-      <Block key={row} size={[1.7, 0.07, 0.07]} at={[5.1, 2.7 + row * 0.36, -4.35]} color={PALETTE.hot} glow={3.2} />
+    <Block size={[1.9, 2.5, 0.12]} at={[5.25, 3.3, -4.34]} color="#d9965a" />
+    <Block size={[1.66, 2.26, 0.05]} at={[5.25, 3.3, -4.27]} color="#1c2358" />
+    <mesh position={[5.5, 3.2, -4.12]} castShadow>
+      <sphereGeometry args={[0.44, 28, 20]} />
+      <meshStandardMaterial color="#ff9a6a" emissive="#ff7a55" emissiveIntensity={0.55} roughness={0.7} />
+    </mesh>
+    <Block size={[1.15, 0.05, 0.05]} at={[5.5, 3.12, -4.1]} color="#ffc9a8" rotation={[0, 0, -0.35]} />
+    {[[4.7, 4.1], [5.9, 4.25], [4.85, 2.55], [5.95, 3.0], [5.05, 3.7]].map(([x, y]) => (
+      <Block key={`${x}${y}`} size={[0.06, 0.06, 0.03]} at={[x, y, -4.2]} color="#fff3c9" glow={2} bevel={0.01} />
     ))}
-    <Block size={[1.25, 1.55, 0.1]} at={[-0.7, 3.25, -4.38]} color="#8a5a35" />
-    <Block size={[1.05, 1.35, 0.04]} at={[-0.7, 3.25, -4.31]} color="#5c0a14" />
+    <Block size={[1.25, 1.55, 0.1]} at={[-0.7, 3.25, -4.38]} color="#d9965a" />
+    <Block size={[1.05, 1.35, 0.04]} at={[-0.7, 3.25, -4.31]} color="#3a2f8a" />
     <Block size={[0.45, 0.45, 0.04]} at={[-0.7, 3.4, -4.28]} color={PALETTE.amber} glow={1.4} />
   </>
 );
 
 export const Dust: React.FC<{ frame: number }> = ({ frame }) => (
   <>
-    {Array.from({ length: 70 }, (_, index) => (
+    {Array.from({ length: 34 }, (_, index) => (
       <Block
         key={index}
         size={[0.022, 0.022, 0.022]}

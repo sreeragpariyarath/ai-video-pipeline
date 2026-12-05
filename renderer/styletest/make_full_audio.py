@@ -1,4 +1,6 @@
-"""Slower soundtrack for the full video: one sentence per scene, with room to read.
+"""Soundtrack for the full video: quicker pacing, varied transition sounds, no beeps.
+
+Scene lengths follow the spoken line, so changing the script or the voice speed retimes everything.
 
 Usage: python styletest/make_full_audio.py
 """
@@ -11,20 +13,23 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from make_audio import PUBLIC, RATE, ROOT, add, blip, boom, master, music, read_wav, riser, whoosh
+import sfx
+from make_audio import RATE, ROOT, master, read_wav
 
-# (scene start in seconds, sentence)
-SCENES = [
-    (0.0, "Ever wonder how this video was made?"),
-    (6.0, "No camera. No editing app."),
-    (11.5, "Just code."),
-    (15.5, "Every word lands on the beat."),
-    (21.0, "And this is only the first test."),
+SENTENCES = [
+    "Ever wonder how this video was made?",
+    "No camera. No editing app.",
+    "Just code.",
+    "Every word lands on the beat.",
+    "And this is only the first test.",
 ]
-DURATION = 28.0
-LEAD = 0.8
-SPEECH_RATE = -2
-KEYWORDS = (6, 8, 11, 13, 19, 26)
+MIN_SECONDS = [3.6, 3.8, 3.4, 4.0, 0.0]
+LEAD = 0.45
+HOLD = 0.75
+END_HOLD = 3.0
+SPEECH_RATE = 1
+TYPING_SPEED = 0.9  # must match the code-scene factor in Scene3D.tsx
+PENTATONIC = [440.0, 523.25, 587.33, 659.25, 783.99, 880.0]
 
 
 def speak(folder: Path, number: int, sentence: str) -> tuple[list[float], list[float]]:
@@ -39,49 +44,123 @@ def speak(folder: Path, number: int, sentence: str) -> tuple[list[float], list[f
     starts = [float(line.split("\t")[0]) for line in tsv.read_text("utf-8-sig").splitlines() if line.strip()]
     if len(starts) != len(sentence.split()):
         raise ValueError(f"word timing count mismatch for: {sentence}")
-    return read_wav(wav), starts
+    samples = read_wav(wav)
+    last = next((i for i in range(len(samples) - 1, -1, -1) if abs(samples[i]) > 0.01), len(samples) - 1)
+    return samples[: last + int(0.05 * RATE)], starts
+
+
+SFX_DIR = ROOT / "public" / "sfx"
+
+
+def load(name: str, peak_at: bool = False):
+    """Decode a licensed mp3 to mono samples; optionally return where its loudest moment is."""
+    out = subprocess.run(["ffmpeg", "-v", "error", "-i", str(SFX_DIR / name), "-ac", "1", "-ar", str(RATE), "-f", "wav", "-"],
+                         check=True, capture_output=True).stdout
+    with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as handle:
+        handle.write(out)
+    samples = read_wav(Path(handle.name))
+    Path(handle.name).unlink()
+    top = max(abs(v) for v in samples) or 1.0
+    samples = [v / top for v in samples]
+    if not peak_at:
+        return samples
+    window = int(0.05 * RATE)
+    energy = [sum(abs(v) for v in samples[i:i + window]) for i in range(0, len(samples) - window, window // 2)]
+    return samples, energy.index(max(energy)) * (window // 2) / RATE
 
 
 def main() -> None:
     rng = random.Random(11)
-    words: list[dict] = []
-    voice = [0.0] * int(DURATION * RATE)
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp)
-        for number, (scene, sentence) in enumerate(SCENES):
-            samples, starts = speak(folder, number, sentence)
-            add(voice, scene + LEAD, samples, 1.0)
+        spoken = [speak(folder, number, sentence) for number, sentence in enumerate(SENTENCES)]
+
+        # Each scene lasts as long as its line needs, with a short beat before the next.
+        starts: list[float] = []
+        cursor = 0.0
+        for number, (samples, _) in enumerate(spoken):
+            starts.append(round(cursor, 3))
+            length = len(samples) / RATE
+            cursor += max(MIN_SECONDS[number], LEAD + length + HOLD) if number < len(spoken) - 1 else LEAD + length + END_HOLD
+        duration = round(cursor, 2)
+
+        words: list[dict] = []
+        voice = [0.0] * int(duration * RATE)
+        for scene, (samples, word_starts), sentence in zip(starts, spoken, SENTENCES):
+            sfx.mix_into(voice, scene + LEAD, samples)
             words += [
                 {"text": word, "start": round(scene + LEAD + start, 3)}
-                for word, start in zip(sentence.split(), starts)
+                for word, start in zip(sentence.split(), word_starts)
             ]
-        bed = music(DURATION, rng)
+        at = [word["start"] for word in words]
+
+        # Music: a quiet pad, ducked under the voice.
+        bed = sfx.music_bed(duration, rng)
         envelope, mix = 0.0, []
         for index, value in enumerate(bed):
-            level = abs(voice[index]) if index < len(voice) else 0.0
+            level = abs(voice[index])
             envelope += (0.004 if level > envelope else 0.00008) * (level - envelope)
-            fade = min(1.0, (len(bed) - index) / (RATE * 1.5))
-            mix.append(value * 0.24 * fade / (1 + envelope * 20))
-        add(mix, 0, voice, 0.75 / max(abs(value) for value in voice))
-        add(mix, 0.1, boom(), 0.4)
-        for scene, _ in SCENES[1:]:
-            add(mix, scene - 0.3, whoosh(rng, 0.6), 0.8)
-            add(mix, scene, boom(0.6), 0.35)
-        for index in KEYWORDS:
-            add(mix, words[index]["start"], blip(760), 0.08)
-        add(mix, SCENES[-1][0] - 1.2, riser(1.2), 0.1)
-        master(mix, folder, "full.wav", boost=0.8)
+            fade = min(1.0, (len(bed) - index) / (RATE * 1.8))
+            mix.append(value * fade / (1 + envelope * 14))
+        peak = max(abs(value) for value in voice)
+        sfx.mix_into(mix, 0, voice, 0.78 / peak)
+
+        def put(seconds: float, sound: list[float], gain: float) -> None:
+            sfx.mix_into(mix, seconds, sound, gain)
+
+        # Scene changes: real whooshes, each landing its loudest moment on the cut.
+        c1, c2, c3, c4 = starts[1:]
+        for cut, name, gain, hit in ((c1, "whoosh_medium.mp3", 0.8, 0.0), (c2, "whoosh_airy.mp3", 0.7, 0.0),
+                                      (c3, "whoosh_light.mp3", 0.8, 0.0), (c4, "whoosh_airy.mp3", 0.8, 0.5)):
+            sound, peak = load(name, True)
+            put(cut - peak, sound, gain)
+            if hit:
+                put(cut, load("hit.mp3"), hit)
+        hit_sound = load("hit.mp3")
+        pop_sound = load("pop.mp3")
+        typing = load("typing.mp3")
+
+        # Scene 1: the robot drops in.
+        put(0.0, load("whoosh_light.mp3"), 0.5)
+        put(16 / 30, sfx.thump(0.4, 100, 45, 9), 0.55)
+        put(at[4], pop_sound, 0.7)
+        put(at[6], sfx.shimmer(784, 1.1), 0.13)
+        put(at[6], sfx.thump(0.5, 95, 42, 7), 0.4)
+
+        # Scene 2: props pop in and get crossed out.
+        for word, tone in ((8, 1.0), (10, 1.25)):
+            put(at[word] - 4 / 30, pop_sound, 0.7)
+        for word, delay in ((8, 0.45), (11, 0.35)):
+            put(at[word] + delay, load("whoosh_light.mp3"), 0.35)
+            put(at[word] + delay + 0.05, sfx.thump(0.3, 90, 50, 12), 0.35)
+
+        # Scene 3: the word decodes, then code is typed.
+        put(at[13], pop_sound, 0.6)
+        put(starts[2] + 8 / TYPING_SPEED / 30, typing, 0.7)
+
+        # Scene 4: a note for each bar, then a hit on "beat".
+        for step, word in enumerate(range(14, 20)):
+            put(at[word], sfx.pluck(PENTATONIC[step], 0.9, 0.45, step + 1), 0.4)
+        put(at[19], hit_sound, 0.6)
+        put(at[19] + 22 / 30, sfx.thump(0.4, 90, 45, 9), 0.4)
+
+        # Finale.
+        put(at[25] - 0.05, pop_sound, 0.7)
+        put(at[25] + 22 / 30, sfx.thump(0.4, 90, 45, 9), 0.4)
+        put(at[26], sfx.shimmer(1174, 1.8), 0.2)
+        put(at[26], hit_sound, 0.7)
+        put(at[26] + 1.6 + 22 / 30, sfx.thump(0.4, 90, 45, 9), 0.4)
+        put(at[26] + 1.5, pop_sound, 0.5)
+
+        master(mix, folder, "full.wav", boost=0.2)
 
     target = ROOT / "src" / "full" / "timings.json"
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(
-        json.dumps(
-            {"durationSeconds": DURATION, "scenes": [scene for scene, _ in SCENES], "words": words},
-            indent=2,
-        ) + "\n",
+        json.dumps({"durationSeconds": duration, "scenes": starts, "words": words}, indent=2) + "\n",
         encoding="utf-8",
     )
-    print(" | ".join(f"{word['text']} {word['start']}" for word in words))
+    print(f"{duration}s, scenes {starts}")
 
 
 if __name__ == "__main__":

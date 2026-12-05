@@ -5,7 +5,7 @@ import { useCurrentFrame, useVideoConfig } from 'remotion';
 import { PerspectiveCamera, Vector3 } from 'three';
 import { Block, type Vec3 } from '../proof/Blocks';
 import { Grade } from '../proof/Grade';
-import { Dust, Floor, RoomSet, Rug } from '../proof/Set';
+import { Dust, Floor, RoomSet, Rug, Wall } from '../proof/Set';
 import { PALETTE } from '../proof/anim';
 import { RobotModel } from '../proof/RobotModel';
 import { robotAt } from './poses';
@@ -123,16 +123,11 @@ const BeatBars: React.FC<{ frame: number }> = ({ frame }) => (
 const StageSet: React.FC<{ frame: number }> = ({ frame }) => (
   <>
     <Floor />
+    <Wall />
     <Rug />
     <Dust frame={frame} />
-    {Array.from({ length: 11 }, (_, index) => (
-      <Block
-        key={index}
-        size={[0.07, 1.2 + ((index * 5) % 4) * 0.55, 0.07]}
-        at={[-6.5 + index * 1.3, 1.7 + (index % 3) * 0.35, -5.5]}
-        color={index % 4 === 1 ? PALETTE.amber : PALETTE.red}
-        glow={1.5}
-      />
+    {[-5.2, -3.1, 3.4, 5.5].map((x, index) => (
+      <Block key={x} size={[0.9, 0.9, 0.9]} at={[x, 0.45, -3 - (index % 2)]} color={['#ffc933', '#ff5a6a', '#6ae6ff', '#a58bf0'][index]} bevel={0.14} />
     ))}
   </>
 );
@@ -144,18 +139,18 @@ const World: React.FC<{ frame: number }> = ({ frame }) => {
   return (
     <>
       <color attach="background" args={[PALETTE.black]} />
-      <fog attach="fog" args={[PALETTE.black, 9, 19]} />
+      <fog attach="fog" args={[PALETTE.black, 12, 26]} />
       <Rig frame={frame} />
-      <hemisphereLight args={['#ffe2c4', '#1a0805', 0.65]} />
-      <spotLight position={[-3.8, 6.2, 4.8]} angle={0.62} penumbra={0.85} intensity={200} color="#ffe6c8" castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004} />
-      <spotLight position={[3.6, 3.6, -2.2]} angle={0.8} penumbra={0.7} intensity={48} color="#ff1830" />
-      <pointLight position={[-4.8, 2.6, -2.4]} color="#ff5a2f" intensity={9} distance={7} />
+      <hemisphereLight args={['#cdd6ff', '#7a5f7e', 1.35]} />
+      <spotLight position={[-3.8, 6.2, 4.8]} angle={0.62} penumbra={0.85} intensity={300} color="#fff0dc" castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004} />
+      <spotLight position={[3.6, 3.6, -2.2]} angle={0.8} penumbra={0.7} intensity={70} color="#b58cff" />
+      <pointLight position={[-4.8, 2.6, -2.4]} color="#ffb060" intensity={14} distance={8} />
       {/* A cool fill keeps the set from turning into a single red mass. */}
-      <pointLight position={[4.5, 2.8, 2.5]} color="#4ad8ff" intensity={7} distance={9} />
+      <pointLight position={[4.5, 2.8, 2.5]} color="#7fb8ff" intensity={12} distance={10} />
       {onStage ? (
         <StageSet frame={frame} />
       ) : (
-        <RoomSet frame={index === 2 ? Math.round((frame - start) * 0.55) : frame} playAt={wordFrame(4)} playUntil={at(5.8)} />
+        <RoomSet frame={index === 2 ? Math.round((frame - start) * 0.9) : frame} playAt={index === 0 ? wordFrame(4) : 999999} playUntil={at(3.6)} />
       )}
       {index === 1 ? (
         <>

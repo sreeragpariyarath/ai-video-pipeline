@@ -12,3 +12,4 @@ output/videos/*.mp4
 renderer/sample-output.mp4
 renderer/public/styletest/
 .DS_Store
+renderer/public/sfx/

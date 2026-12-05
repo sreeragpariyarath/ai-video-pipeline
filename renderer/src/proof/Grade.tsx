@@ -32,10 +32,10 @@ export const Grade: React.FC<{ focus: Vector3 }> = ({ focus }) => {
     result.addPass(
       new EffectPass(
         camera,
-        new BloomEffect({ intensity: 0.95, luminanceThreshold: 0.85, luminanceSmoothing: 0.2, mipmapBlur: true, radius: 0.72 }),
+        new BloomEffect({ intensity: 0.5, luminanceThreshold: 0.92, luminanceSmoothing: 0.25, mipmapBlur: true, radius: 0.8 }),
         new ToneMappingEffect({ mode: ToneMappingMode.ACES_FILMIC }),
-        new HueSaturationEffect({ saturation: 0.1 }),
-        new VignetteEffect({ offset: 0.22, darkness: 0.66 }),
+        new HueSaturationEffect({ saturation: 0.16 }),
+        new VignetteEffect({ offset: 0.32, darkness: 0.3 }),
       ),
     );
     return { composer: result, depth: depthOfField };
