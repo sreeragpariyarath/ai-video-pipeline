@@ -104,6 +104,24 @@
   {
    "scene_id": "demo-6",
    "order": 6,
+   "scene_type": "text_focus",
+   "duration_seconds": 5,
+   "narration_text": "Every title lives in one huge database.",
+   "on_screen_text": [],
+   "graphic": null
+  },
+  {
+   "scene_id": "demo-7",
+   "order": 7,
+   "scene_type": "text_focus",
+   "duration_seconds": 5,
+   "narration_text": "Millions of people around the world press play.",
+   "on_screen_text": [],
+   "graphic": null
+  },
+  {
+   "scene_id": "demo-8",
+   "order": 8,
    "scene_type": "conclusion",
    "duration_seconds": 5,
    "narration_text": "Scale is the whole secret.",

@@ -1,5 +1,5 @@
 {
-  "durationSeconds": 32.42,
+  "durationSeconds": 38.92,
   "audio": "story/story.wav",
   "scenes": [
     {
@@ -90,6 +90,18 @@
     },
     {
       "start": 28.115,
+      "type": "text_focus",
+      "graphic": null,
+      "onScreen": []
+    },
+    {
+      "start": 31.345,
+      "type": "text_focus",
+      "graphic": null,
+      "onScreen": []
+    },
+    {
+      "start": 34.616,
       "type": "conclusion",
       "graphic": null,
       "onScreen": []
@@ -362,29 +374,104 @@
       "scene": 4
     },
     {
-      "text": "Scale",
+      "text": "Every",
       "start": 28.65,
       "scene": 5
     },
     {
-      "text": "is",
-      "start": 28.97,
+      "text": "title",
+      "start": 28.915,
       "scene": 5
+    },
+    {
+      "text": "lives",
+      "start": 29.27,
+      "scene": 5
+    },
+    {
+      "text": "in",
+      "start": 29.5,
+      "scene": 5
+    },
+    {
+      "text": "one",
+      "start": 29.625,
+      "scene": 5
+    },
+    {
+      "text": "huge",
+      "start": 29.795,
+      "scene": 5
+    },
+    {
+      "text": "database.",
+      "start": 30.11,
+      "scene": 5
+    },
+    {
+      "text": "Millions",
+      "start": 31.88,
+      "scene": 6
+    },
+    {
+      "text": "of",
+      "start": 32.275,
+      "scene": 6
+    },
+    {
+      "text": "people",
+      "start": 32.39,
+      "scene": 6
+    },
+    {
+      "text": "around",
+      "start": 32.705,
+      "scene": 6
     },
     {
       "text": "the",
-      "start": 29.095,
-      "scene": 5
+      "start": 32.99,
+      "scene": 6
+    },
+    {
+      "text": "world",
+      "start": 33.068,
+      "scene": 6
+    },
+    {
+      "text": "press",
+      "start": 33.363,
+      "scene": 6
+    },
+    {
+      "text": "play.",
+      "start": 33.652,
+      "scene": 6
+    },
+    {
+      "text": "Scale",
+      "start": 35.151,
+      "scene": 7
+    },
+    {
+      "text": "is",
+      "start": 35.471,
+      "scene": 7
+    },
+    {
+      "text": "the",
+      "start": 35.596,
+      "scene": 7
     },
     {
       "text": "whole",
-      "start": 29.185,
-      "scene": 5
+      "start": 35.686,
+      "scene": 7
     },
     {
       "text": "secret.",
-      "start": 29.415,
-      "scene": 5
+      "start": 35.916,
+      "scene": 7
     }
   ]
 }

@@ -8,6 +8,7 @@ import { Grade } from '../proof/Grade';
 import { RobotModel, type Pose } from '../proof/RobotModel';
 import { Dust, Floor, RoomSet, Rug, Wall } from '../proof/Set';
 import { keys, PALETTE } from '../proof/anim';
+import { PROP_X, PropScene, propFor, type PropKind } from './Props';
 import { CHART_X, ChartScene, layoutOf, parseValue, type Graphic } from './Charts';
 
 export type Story = {
@@ -43,9 +44,17 @@ const SHOTS: Shot[] = [
 
 const CHART_SHOT: Shot = { from: [CHART_X - 0.9, 2.5, 9.6], to: [CHART_X - 0.4, 2.35, 8.6], look: [CHART_X - 0.4, 1.7, 0], fov: 36, focus: [CHART_X, 1.7, 0] };
 
+const PROP_SHOT: Shot = { from: [PROP_X - 1.0, 2.4, 9.8], to: [PROP_X - 0.5, 2.3, 8.8], look: [PROP_X - 0.6, 1.6, 0], fov: 36, focus: [PROP_X, 1.6, 0] };
+
+/** Which 3D prop (if any) a scene shows. The first and last scenes stay in the room with the robot. */
+const propOf = (story: Story, index: number): PropKind | null => {
+  if (index === 0 || index === story.scenes.length - 1 || story.scenes[index].graphic) return null;
+  return propFor(story.words.filter((word) => word.scene === index).map((word) => word.text).join(' '));
+};
+
 const shotFor = (story: Story, frame: number) => {
   const { index, start, end } = sceneAt(story, frame);
-  const shot = story.scenes[index].graphic ? CHART_SHOT : SHOTS[index % SHOTS.length];
+  const shot = story.scenes[index].graphic ? CHART_SHOT : propOf(story, index) ? PROP_SHOT : SHOTS[index % SHOTS.length];
   const t = ease((frame - start) / (end - start));
   return { position: new Vector3(...shot.from).lerp(new Vector3(...shot.to), t), target: new Vector3(...shot.look), fov: shot.fov, focus: shot.focus };
 };
@@ -108,8 +117,8 @@ const robotPose = (story: Story, frame: number): Pose => {
   const key = keyWord(story, index);
   const hit = key ? at(key.start) - start : 40;
   const pose: Pose = { ...REST, mood: frame % 83 < 4 ? 'blink' : 'open', x: index % 2 ? -1.9 : -0.75 };
-  if (story.scenes[index].graphic) {
-    return { ...pose, x: -2.4, z: 0.9, turn: 0.55, rightLift: 1.5 + Math.sin(f * 0.1) * 0.08, headTilt: Math.sin(f / 25) * 0.08, bend: 0.1, mood: f > 40 ? 'happy' : pose.mood };
+  if (story.scenes[index].graphic || propOf(story, index)) {
+    return { ...pose, x: -1.9, z: 0.9, turn: 0.55, rightLift: 1.5 + Math.sin(f * 0.1) * 0.08, headTilt: Math.sin(f / 25) * 0.08, bend: 0.1, mood: f > 40 ? 'happy' : pose.mood };
   }
   const turn = keys(f, [[0, index % 2 ? 0.55 : -0.2], [20, 0.2], [hit - 8, 0.2], [hit + 8, 0.7], [hit + 40, 0.2]]);
   return {
@@ -151,6 +160,11 @@ const World: React.FC<{ story: Story; frame: number }> = ({ story, frame }) => {
           <StageSet frame={frame} bare />
           <ChartScene graphic={graphic} frame={frame} start={start} starts={datumStarts(story, index, graphic)} />
         </>
+      ) : propOf(story, index) ? (
+        <>
+          <StageSet frame={frame} bare />
+          <PropScene kind={propOf(story, index) as PropKind} frame={frame} start={start} />
+        </>
       ) : index % 2 === 0 ? <RoomSet frame={frame - start} playAt={999999} playUntil={0} /> : <StageSet frame={frame} />}
       <RobotModel frame={frame} {...robotPose(story, frame)} />
       <Grade focus={focus} />
@@ -175,14 +189,15 @@ const Captions: React.FC<{ story: Story }> = ({ story }) => {
   });
   const tint = [PALETTE.hot, PALETTE.amber, PALETTE.teal][index % 3];
   const leave = end >= storyFrames(story) ? 0 : interpolate(frame, [end - 12, end - 5], [0, 1], clamp);
-  const x = index % 2 ? 110 : 960;
+  const onProp = propOf(story, index) !== null;
+  const x = onProp ? 110 : index % 2 ? 110 : 960;
   return (
     <>
       <AbsoluteFill style={{ background: `radial-gradient(ellipse 40% 48% at ${((x + 380) / 1920) * 100}% 45%, rgba(20,24,70,.42), transparent 100%)` }} />
-      <div style={{ position: 'absolute', left: x, top: 540 - lines.length * 60, opacity: 1 - leave, transform: `translateX(${-leave * 70}px)` }}>
+      <div style={{ position: 'absolute', left: x, top: onProp ? 50 : 540 - lines.length * 60, opacity: 1 - leave, transform: `translateX(${-leave * 70}px)` }}>
         {lines.map((line, row) => (
           <div key={row} style={{ display: 'flex', gap: 24, alignItems: 'baseline', whiteSpace: 'nowrap' }}>
-            {line.map((word) => <CaptionWord key={word.start} text={word.text} start={at(word.start)} hero={word === key} tint={tint} fit={Math.min(150, 900 / (word.text.length * 0.66))} />)}
+            {line.map((word) => <CaptionWord key={word.start} text={word.text} start={at(word.start)} hero={word === key} tint={tint} fit={Math.min(onProp ? 110 : 150, 900 / (word.text.length * 0.66))} small={onProp} />)}
           </div>
         ))}
       </div>
@@ -236,7 +251,7 @@ const ChartOverlay: React.FC<{ story: Story; graphic: Graphic; scene: number; st
   );
 };
 
-const CaptionWord: React.FC<{ text: string; start: number; hero: boolean; tint: string; fit: number }> = ({ text, start, hero, tint, fit }) => {
+const CaptionWord: React.FC<{ text: string; start: number; hero: boolean; tint: string; fit: number; small?: boolean }> = ({ text, start, hero, tint, fit, small }) => {
   const frame = useCurrentFrame();
   const age = frame - start + 2;
   const rise = spring({ frame: age, fps: FPS, config: { damping: 16, stiffness: 120, mass: 0.7 } });
@@ -244,7 +259,7 @@ const CaptionWord: React.FC<{ text: string; start: number; hero: boolean; tint: 
     <span
       style={{
         display: 'inline-block', fontFamily: BLACK, lineHeight: 1.1,
-        fontSize: hero ? fit : 84, color: hero ? tint : '#ffffff', textTransform: hero ? 'uppercase' : 'none',
+        fontSize: hero ? fit : small ? 66 : 84, color: hero ? tint : '#ffffff', textTransform: hero ? 'uppercase' : 'none',
         opacity: age < 0 ? 0 : interpolate(age, [0, 7], [0, 1], clamp),
         filter: `blur(${interpolate(age, [0, 9], [14, 0], clamp)}px)`,
         transform: `translateY(${(1 - rise) * 44}px) scale(${1 + (1 - rise) * 0.2})`,

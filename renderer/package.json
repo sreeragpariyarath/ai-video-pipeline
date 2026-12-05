@@ -12,6 +12,8 @@
     "full": "remotion render src/index.ts FullVideo ../output/videos/full.mp4 --color-space=bt709 --gl=angle --concurrency=2 --timeout=120000",
     "story:audio": "python styletest/make_story.py",
     "story": "remotion render src/index.ts StoryVideo ../output/videos/story.mp4 --color-space=bt709 --gl=angle --concurrency=2 --timeout=120000",
+    "short:audio": "python styletest/make_short.py",
+    "short": "remotion render src/index.ts ShortVideo ../output/videos/short.mp4 --color-space=bt709 --concurrency=2 --timeout=120000",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -22,11 +24,16 @@
     "@remotion/motion-blur": "4.0.545",
     "@remotion/renderer": "^4.0.0",
     "@remotion/three": "4.0.545",
+    "@types/d3-geo": "^3.1.1",
+    "@types/topojson-client": "^3.1.5",
+    "d3-geo": "^3.1.2",
     "postprocessing": "6.39.6",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "remotion": "^4.0.0",
-    "three": "0.180.0"
+    "three": "0.180.0",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2"
   },
   "devDependencies": {
     "@types/react": "^19.3.0",

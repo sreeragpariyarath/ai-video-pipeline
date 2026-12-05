@@ -1,0 +1,29 @@
+{
+ "durationSeconds": 3,
+ "audio": "short/demo/voice.wav",
+ "scenes": [
+  {
+   "order": 1,
+   "start": 0,
+   "end": 3,
+   "image": null,
+   "prompt": "",
+   "map": null,
+   "camera": "zoom-in",
+   "focus": [
+    50,
+    50
+   ],
+   "effects": [],
+   "highlight": [],
+   "captionY": 1560
+  }
+ ],
+ "words": [
+  {
+   "text": "Hello",
+   "start": 0.5,
+   "scene": 0
+  }
+ ]
+}

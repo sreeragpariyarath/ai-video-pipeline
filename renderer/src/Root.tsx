@@ -15,6 +15,8 @@ import { FullVideo } from './full/FullVideo';
 import { TOTAL_FRAMES } from './full/time';
 import { StoryVideo, storyFrames, type StoryProps } from './story/StoryVideo';
 import story from './story/story.json';
+import { ShortVideo, shortFrames, type ShortProps } from './short/ShortVideo';
+import short from './short/short.json';
 
 const samplePlan: ScenePlan = {
   scene_plan_id: 'preview-plan',
@@ -70,6 +72,16 @@ export const Root: React.FC = () => (
       height={1080}
       durationInFrames={storyFrames(story as StoryProps['story'])}
       calculateMetadata={({ props }) => ({ durationInFrames: storyFrames(props.story) })}
+    />
+    <Composition<any, ShortProps>
+      id="ShortVideo"
+      component={ShortVideo}
+      defaultProps={{ short: short as unknown as ShortProps['short'] }}
+      fps={30}
+      width={1080}
+      height={1920}
+      durationInFrames={shortFrames(short as unknown as ShortProps['short'])}
+      calculateMetadata={({ props }) => ({ durationInFrames: shortFrames(props.short) })}
     />
     <Composition
       id="ProofShot"

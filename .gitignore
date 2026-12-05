@@ -15,3 +15,5 @@ renderer/public/styletest/
 renderer/public/sfx/
 renderer/public/story/
 renderer/.voice_cache/
+projects/
+renderer/public/short/
